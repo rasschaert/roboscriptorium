@@ -16,6 +16,8 @@ in [how-it-works.md](how-it-works.md). Keep this file true when a module changes
   needs no decision capability, so a plain GGUF (Winnow-12B) serves. A `tokens:` model
   named `shisa-de…` is asked in its own makers' layout instead (`ShisaTokenClient`: their
   system line, one JSON object, the options in the question's order, their temperature).
+  One named `qwen4…` is asked in Qwen 4's chat layout with reasoning off
+  (`Qwen4TokenClient`), an image placed first in the question.
 - `clients/llama.py`: imajev, a vision decision model whose trained readout a GGUF
   lacks, on llama-server (`ROBO_LLAMA_URL`); as `ROBO_ALARM_MODEL=llama:imajev-4b` it is the
   OCR check's second vision judge, asked clef's question, a vote for the arbiter only.

@@ -127,3 +127,27 @@ def test_shisa_de_2_keeps_de_1s_layout_with_its_own_temperature():
     assert isinstance(two, decide.Shisa2TokenClient) and two.TEMPERATURE == 1.81
     assert isinstance(decide.for_model("tokens:shisa-de-1", "http://test"), decide.ShisaTokenClient)
     assert two.SYSTEM == decide.ShisaTokenClient.SYSTEM
+
+
+def test_qwen4_is_asked_in_its_chat_layout_with_thinking_off_and_an_image_first():
+    import json as _json
+
+    sent = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        sent.append(_json.loads(request.content))
+        alts = [{"token": "B", "logprob": -0.1}, {"token": "A", "logprob": -3.0}]
+        return httpx.Response(200, json={"response": "B", "logprobs": [{"top_logprobs": alts}]})
+
+    client = decide.for_model("tokens:hf.co/x/Qwen4-35B-A3B-GGUF:Q4_K_M", "http://test")
+    assert isinstance(client, decide.Qwen4TokenClient)
+    client._http = httpx.Client(base_url="http://test", transport=httpx.MockTransport(handler))
+    question = decide.choice("Which text?", {"a": "één", "b": "een"})
+    (answer,) = client.decide({"line": 3}, {"reading": question}, image_png=b"png").values()
+    (body,) = sent
+    assert body["prompt"].startswith("<|im_start|>system\nReasoning effort is set to off.")
+    assert "<|im_start|>user\n[img-0]State:\n" in body["prompt"]
+    assert body["prompt"].endswith("<|im_start|>assistant\n<think></think>")
+    assert answer.value == "b"
+    client.decide({"line": 3}, {"reading": question})
+    assert "[img-0]" not in sent[1]["prompt"]
