@@ -6,7 +6,9 @@ result with its numbers, and git history every earlier version of this file). Re
 at the end of every session.
 
 **Running on CPU (2026-12-09):** job 68 (`trust-trees`, `work/runs/trust-trees.sh`, no models;
-about 4–6 hours, resumable). GPU work is paused at the user's request ("can we take a break after
+about 4–6 hours, resumable), then job 69 (`rescore-tuning-baseline`: the tuning baseline
+scored again on warm caches with main's bench, which now counts a question on a word broken at
+a line end; about 25 minutes; the trust-trees bench is read against it). GPU work is paused at the user's request ("can we take a break after
 shisa is done here?"): the queue holds the Qwen 4 tuning bench (job 65), stashed so it doesn't
 start by itself. Everything else is committed and pushed.
 
@@ -82,15 +84,16 @@ order:
    then docs/design.md, docs/modules.md (`readers`) and docs/how-it-works.md (the readers'
    crop) in the same change. Its follow-up (checklist, "Edge crops meeting the lost-line
    reader"): on the Bantam scan it still makes 79 wrong words; read them one by one
-   (`bench-diff`) before building anything.
+   (`bench-diff`) before building anything. Merge it only after job 69 (the re-score runs
+   main's code on warm caches; edge crops would change the crops it looks up).
 4. **Arbiter trees uncapped** (`trust.Trees.fit`, branch `trust-trees`, worktree
    `../robo-trust-trees`, job 68, `work/runs/trust-trees.sh`): all 20 seeds of `ocr-trust.pkl`
    and `ocr-trust-offers.pkl` were hitting `max_iter=100`; LOO sweep over the 23 trainable books
    cut silent errors 490/148/72/27 → 452/126/63/24 at 0/0.25/0.5/1.0 q/p with
    `max_depth=4, max_iter=300, l2_regularization=5.0, max_features=0.8` (decisions.md). Job 68
    trains `work/models/ocr-trust-deep.pkl` and `work/models/ocr-trust-offers-deep.pkl`, then runs
-   warm `bench tuning` against `work/probes/baselines-latest/tuning.txt` (`ROBO_EXTRA_READERS=`).
-   If tuning gains, run `bench validation`, then merge `trust-trees` and promote the models (and
+   warm `bench tuning` (`ROBO_EXTRA_READERS=`); read it with `bench-diff` against job 69's
+   re-scored baseline, not the 2026-12-08 one. If tuning gains, run `bench validation`, then merge `trust-trees` and promote the models (and
    update `docs/design.md`).
 5. **Poor scans, next**: after edge crops, what is left on the Bantam scan by cause
    (letters misread, missing text, words); then the user's scans that look like it.
