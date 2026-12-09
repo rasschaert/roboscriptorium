@@ -18,8 +18,9 @@ is done here?"). Everything is committed and pushed. The queue holds the Qwen 4 
   and decisions.md, 2026-12-08 and 09. Not settled until its full tuning bench (thread 2).
 - **Pieter Daens was rebuilt overnight with Qwen 4 on** (job 64): the build ended 11:28,
   `work/pieter-daens/epubs/pieter-daens-2026-12-09.epub`, 244 paragraphs changed since the
-  2026-11-14 build (`work/pieter-daens/epubs/pieter-daens-changes.txt`). Its questions,
-  sampled: `work/runs/pieter-daens-questions.txt`.
+  2026-11-14 build (`work/pieter-daens/epubs/pieter-daens-changes.txt`). 709 questions (631
+  about a reading, 142 about quote marks), laid out in `work/probes/questions/pieter-daens`;
+  the count by kind in `work/runs/pieter-daens-questions.txt`.
 - **The bench counts a question about a word broken at a line end** (`quality.catches`,
   merged 2026-12-09): the baselines in `work/probes/baselines-latest/` were scored before it;
   re-score them (`bench` on warm caches) before reading a bench against them.
