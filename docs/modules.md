@@ -228,7 +228,10 @@ in [how-it-works.md](how-it-works.md). Keep this file true when a module changes
   with every question and at budgets of 0.25, 0.5 and 1 question per page
   (questions ranked by how often their kind caught an error in the *other*
   books given), each with a 95% bootstrap interval over pages; the silent
-  errors by kind (punctuation, quotes, letters, word breaks, missing words…).
+  errors by kind (punctuation, quotes, letters, word breaks, missing words…). An error
+  counts as asked when a question covers its lines and, for a question about one place,
+  shares a word with it; a question also catches the word broken at its line's edge
+  (`catches`, `_across_break`).
 - `pagekinds.py`: what kind of page each page of a scan is, for `init`: cover, blank, title,
   colophon, foreword, text, afterword, ads … Signals first (a page's words, number-only lines,
   centred lines, the name its first lines carry), a decision model (`role_model`, asked

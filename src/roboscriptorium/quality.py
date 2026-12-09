@@ -97,7 +97,7 @@ def catches(flag: Flag, error: Disagreement) -> bool:
     """Whether answering the question would put the error in front of the reviewer: it
     covers the error's lines, and a question about one place in a line only catches an
     error that shares a word with that place (an error without words, a lost dash, any
-    on its line)."""
+    on its line); a question also catches the word broken at its line's edge."""
     if flag.page != error.page:
         return False
     if error.lines is None:
@@ -112,7 +112,27 @@ def catches(flag: Flag, error: Disagreement) -> bool:
         # the one above it.
         lost = len(error.want.split()) > len(error.got.split())
         return lost and error.lines[0] < flag.first <= error.lines[1] + 1
+    if _across_break(flag, error):
+        return True
     return flag.first <= error.lines[1] and error.lines[0] <= flag.last
+
+
+def _across_break(flag: Flag, error: Disagreement) -> bool:
+    """A word broken at a line end is credited to its first line (`disagreements`): a
+    question on the next line whose first word ends the error's word, or on the line
+    before whose last word starts it, is about the same word ("oc-" / "-curred,"). The
+    error's word is longer than the piece: a whole word at the edge is another word."""
+    lines = flag.text.split("\n")
+    first = re.findall(r"\w+", lines[0].lower())
+    last = re.findall(r"\w+", lines[-1].lower())
+    got = [re.sub(r"^\W+|\W+$", "", w) for w in error.got.lower().split()]
+    if not got:
+        return False
+    if flag.first == error.lines[1] + 1 and first and len(first[0]) >= 3:
+        return got[-1].endswith(first[0]) and len(got[-1]) > len(first[0])
+    if flag.last == error.lines[0] - 1 and last and len(last[-1]) >= 2:
+        return got[0].startswith(last[-1]) and len(got[0]) > len(last[-1])
+    return False
 
 
 def reason(flag: Flag) -> str:

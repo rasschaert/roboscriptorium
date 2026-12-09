@@ -65,3 +65,20 @@ def test_a_region_without_lines_catches_the_words_missing_where_it_sits():
     assert not quality.catches(missing, _error(5, (1, 2), got="", want="Hoofdstuk 1"))
     assert not quality.catches(missing, _error(5, (5, 6), got="", want="Hoofdstuk 1"))
     assert not quality.catches(missing, _error(5, (4, 5)))
+
+
+def test_a_question_catches_the_word_broken_at_its_lines_edge():
+    # A word broken at a line end is credited to its first line: "oc-" / "-curred,".
+    question = Flag("q", 16, 22, 22, "-curred, I kept from", "text", ["ocr-doubt"])
+    assert quality.catches(question, _error(16, (21, 21), "oc—curred,", "occurred,"))
+    above = Flag("a", 16, 20, 20, "when a near-fatal problem oc-", "text", ["ocr-doubt"])
+    assert quality.catches(above, _error(16, (21, 21), "oc—curred,", "occurred,"))
+    # Counterexamples: an error on the line before that the line's first word doesn't
+    # end, a short first word, an error two lines away.
+    assert not quality.catches(question, _error(16, (21, 21), "lets", "Iets"))
+    short = Flag("s", 16, 22, 22, "I kept from", "text", ["ocr-doubt"])
+    assert not quality.catches(short, _error(16, (21, 21), "wI", "w"))
+    assert not quality.catches(question, _error(16, (20, 20), "oc—curred,", "occurred,"))
+    # A whole word at the edge is another word: "in the" ending a line, "the" opening the next.
+    the = Flag("t", 16, 22, 22, "the leak was huge", "text", ["ocr-doubt"])
+    assert not quality.catches(the, _error(16, (21, 21), "in the", "in de"))
