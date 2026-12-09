@@ -34,6 +34,12 @@ last on 2026-11-24, so next by 2026-12-01).
 
 ## In flight
 
+- [ ] **Qwen 4 as an extra reader: the full tuning bench** (on by default since 2026-12-08, the
+  user's word, ahead of it): queued last, 203,438 lines for Qwen 4 (about 37 hours cold,
+  resumable); then bench-diff against `work/probes/baselines-latest/tuning.txt` by its rescues
+  first. Agent.
+- [ ] **The bench's question matching across a line-end hyphen**: built and re-scored on
+  branch `bench-adjacent` (decisions.md, 2026-12-09); merge once 1Password is open. Agent.
 - [ ] **The learned models retrained with the four new tuning books** (Heldere hemel, Vele
       hemels, The Illustrated Man twice; `bench.NOT_YET_LEARNED`): their trust data built,
       the arbiter, line-role and italic trees and hyphen decision trained, then

@@ -386,7 +386,7 @@ user refer to it by that role (docs/how-it-works.md):
 | Role | Model | Job |
 | --- | --- | --- |
 | spotter | DocLayout-YOLO | marks figures, captions, titles and furniture on the page image |
-| reader | glm-ocr, tesseract, qwen3.8 | reads text from the scan (also a line the layer missed) |
+| reader | glm-ocr, tesseract, qwen3.8; Qwen 4 (uncensored GGUF) as an extra reader, its versions offered to the judges | reads text from the scan (also a line the layer missed) |
 | sorter | clef-flash:9b | decides each doubtful line's role; guesses a drawn initial |
 | judge | clef:27b, autotrust-jev 35B, d3 9B, render and compare (no model: `rendercheck.py`), Winnow-12B, autotrust-jev 9B and Shisa DE-1 (the text question), the word list | picks a version of a suspect; clef 27B also settles the lines two sets of line-role trees call differently |
 | arbiter | the trust model (`trust.py`) | fixes, keeps or asks, weighing readers and judges |

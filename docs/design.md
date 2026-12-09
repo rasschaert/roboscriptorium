@@ -523,7 +523,7 @@ is made silent and no other word changes; validation asks 5 more for none of its
 (2026-11-17). Its failure: an offer arbiter is trained on few right offers (18 in the
 accent run's data), so it asks rather than fixes.
 
-## Extra readers as offers (off)
+## Extra readers as offers (Qwen 4 on)
 
 A reader too weak to vote can still read what the readers in use all miss. On the short
 test for silent errors (`experiments/silent_screen.py`, 97 of the tuning bench's) the
@@ -535,6 +535,16 @@ like any other. The arbiter has no column for the reader, so its version stands 
 falls by the judges' votes: an offer, as the accent and nested-quote offers are. Off
 until its short test in the build (`experiments/probe_extra_reader.py`: the pages
 holding those errors, built without and with) and a bench.
+
+Qwen 4 (the uncensored 35B-A3B GGUF) is on ahead of its bench, on the user's word
+(2026-12-08: "let's optimistically put qwen 4 to work"). On the short test it reads 28
+of the 97 as printed over two prompts, 13 that neither reader in use reads with any
+prompt and 6 no reader screened before did (small capitals, a quotation opening inside
+another, a dotless ı); as a third voter beside qwen3.8 and glm-ocr it mends 11 lines of
+reader set v3 and breaks 2. Its failure: on lines the layer reads right it misreads 14
+of 320 (qwen3.8 1), real-word swaps among them, which only the judges stand between
+and the book. The bench of tuning with it against the fresh baseline decides whether
+it stays.
 
 ## The outer mark of a nested quotation (off)
 

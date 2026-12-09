@@ -5,11 +5,31 @@ user. Nothing else lives here (AGENTS.md says which file owns what; decisions.md
 result with its numbers, and git history every earlier version of this file). Rewrite it
 at the end of every session.
 
-**Paused on 2026-11-26 at 00:14 on the user's word, for their holiday of several weeks.**
-Nothing runs: Pieter Daens' rebuild was stopped with clef at page 606 of 781 (every answer
-saved; restarting goes on from page 607, then the other five judges), the queue's groups
-are paused and empty, Ollama holds no model; only the battery guard's screen is left. The
-edge-crops merge waits (thread 2). This file is complete on its own.
+**Back at work on 2026-12-08; runs going overnight, unattended** (the user: "you need to
+do unattended work overnight, 1p will be locked, proceed regardless"). Commits that need
+1Password wait for its unlock in the morning: what isn't committed is listed below.
+
+## Overnight, 2026-12-08 → 09 (job queue, group gpu, in this order)
+
+1. `qwen4-extra-reader`: Qwen 4's short test in the build (`experiments/probe_extra_reader.py`,
+   15 pages, its readings first so the judges don't wait on it).
+2. `baselines`: production baselines, tuning then validation, Qwen 4 off
+   (`ROBO_EXTRA_READERS=`), files named in `work/probes/baselines-latest/`.
+3. `bench-quick-qwen4-off`, then `bench-quick-qwen4-on`: `bench quick` without and with Qwen 4,
+   read against each other with `bench-diff`, by its rescues first. The full tuning bench
+   was stopped after 1,000 lines: with the sets whole books, Qwen 4 reads 203,438 lines
+   for it, about 37 hours cold.
+4. `pieter-daens-qwen4`: Pieter Daens rebuilt with Qwen 4 on (from page 607 for clef, then
+   the other judges), its questions sampled.
+5. `bench-qwen4-tuning`: the full tuning bench with Qwen 4, last; its readings keep as it
+   goes, so it runs in pieces and the user's builds pause it.
+
+Not yet committed (1Password locked): Qwen 4 on by default (`config.extra_readers`), the docs
+naming it (AGENTS.md, README.md, docs/how-it-works.md, docs/pipeline.d2 and .svg,
+docs/design.md, docs/models.md, docs/decisions.md) and the read-first pass in
+`experiments/probe_extra_reader.py`. The whole suite passed on them (878). Also uncommitted:
+branch `bench-adjacent` (worktree `../robo-bench-adjacent`), the bench counting a question
+about a word broken at a line end; its tests and the bench's pass. Commit there, then merge.
 
 ## Coming back: start here
 

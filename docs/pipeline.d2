@@ -119,6 +119,7 @@ check: 3 · Check the OCR (scans only) {
     glm: "READER glm-ocr:bf16" {class: ollama}
     tess: "READER tesseract\n(the book's language)" {class: code}
     qwen: "READER qwen3.8:27b-nvfp4,\ntold the book's style" {class: ollama}
+    qwen4: "EXTRA READER Qwen 4 35B-A3B\n(uncensored GGUF), its versions\noffered to the judges" {class: ollama}
     clef: "JUDGE clef:27b\nfrom the crop" {class: decision}
     jev: "JUDGE autotrust-jev:35b\nfrom the crop" {class: decision}
     d3: "JUDGE d3:9b\nfrom the crop" {class: decision}
@@ -132,6 +133,7 @@ check: 3 · Check the OCR (scans only) {
   s.second -> m.glm {class: uses}
   s.second -> m.tess {class: uses}
   s.second -> m.qwen {class: uses}
+  s.second -> m.qwen4 {class: uses}
   s.judge -> m.clef {class: uses}
   s.judge -> m.jev {class: uses}
   s.judge -> m.d3 {class: uses}

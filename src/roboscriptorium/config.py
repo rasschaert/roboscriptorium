@@ -158,8 +158,10 @@ class Settings:
     # twice its size), whose readings the arbiter has no
     # column for: where one differs from the agreed text its version goes to the judges
     # as an offer, however poor the reader is alone (it earns its place by the silent
-    # errors it reads right: `experiments/silent_screen.py`). Off until benched.
-    extra_readers: str = ""
+    # errors it reads right: `experiments/silent_screen.py`). Qwen 4 is on ahead of its
+    # bench (the user, 2026-12-08): 28 of 97 silent errors read as printed, the most of any
+    # reader screened.
+    extra_readers: str = "hf.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q4_K_M"
     # The arbiter's least sureness in its likeliest version for the judge to settle it:
     # where the judge agrees below this, the suspect stays asked.
     context_min: float = 0.0
