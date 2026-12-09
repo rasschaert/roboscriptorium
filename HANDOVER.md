@@ -24,12 +24,8 @@ do unattended work overnight, 1p will be locked, proceed regardless"). Commits t
 5. `bench-qwen4-tuning`: the full tuning bench with Qwen 4, last; its readings keep as it
    goes, so it runs in pieces and the user's builds pause it.
 
-Not yet committed (1Password locked): Qwen 4 on by default (`config.extra_readers`), the docs
-naming it (AGENTS.md, README.md, docs/how-it-works.md, docs/pipeline.d2 and .svg,
-docs/design.md, docs/models.md, docs/decisions.md) and the read-first pass in
-`experiments/probe_extra_reader.py`. The whole suite passed on them (878). Also uncommitted:
-branch `bench-adjacent` (worktree `../robo-bench-adjacent`), the bench counting a question
-about a word broken at a line end; its tests and the bench's pass. Commit there, then merge.
+Committed and pushed on 2026-12-09: Qwen 4 on by default, its docs, and the bench counting a
+question about a word broken at a line end (merged from `bench-adjacent`).
 
 ## Coming back: start here
 

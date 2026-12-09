@@ -38,8 +38,6 @@ last on 2026-11-24, so next by 2026-12-01).
   user's word, ahead of it): queued last, 203,438 lines for Qwen 4 (about 37 hours cold,
   resumable); then bench-diff against `work/probes/baselines-latest/tuning.txt` by its rescues
   first. Agent.
-- [ ] **The bench's question matching across a line-end hyphen**: built and re-scored on
-  branch `bench-adjacent` (decisions.md, 2026-12-09); merge once 1Password is open. Agent.
 - [ ] **The learned models retrained with the four new tuning books** (Heldere hemel, Vele
       hemels, The Illustrated Man twice; `bench.NOT_YET_LEARNED`): their trust data built,
       the arbiter, line-role and italic trees and hyphen decision trained, then
@@ -1447,6 +1445,7 @@ settled it. The numbers behind them are in [decisions.md](decisions.md) on the d
 
 ## Measurement
 
+- [x] 2026-12-09 A question catches the word broken at its line's edge (`quality.catches`): Qwen 4's quick bench, silent errors made 12 → 10 on, 12 → 11 off (decisions.md)
 - [x] 2026-11-23 The arbiter trains its models side by side (`ROBO_TRAIN_SIDE_BY_SIDE=n`, shards into one staging): half a training ran on one core
 - [x] 2026-11-23 `rebuild-trust.sh` builds `SIDE_BY_SIDE` books at once when the rebuild asks no model: one book used one core of 16
 - [x] 2026-11-23 A cache keeps the two latest makings of other identities (`files.KEPT`): main and a branch no longer wipe each other's scan measures (decisions.md)

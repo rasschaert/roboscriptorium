@@ -1775,3 +1775,7 @@ pages an hour to 113 over a stretch only partly in Low Power Mode (2026-10-14).
 | 2026-11-25 | bench first-look, edge crops v3 | 0 | 8 | 0 |
 | 2026-11-25 | bench validation, edge crops v3 | 0 | 18 | 0 |
 | 2026-11-25 | bench tuning, edge crops v3 | 0 | 133 | 0 |
+| 2026-12-08 | bench tuning, production baseline at 95c9265 | 0 | 25 | 0 |
+| 2026-12-08 | bench validation, production baseline at 95c9265 | 0 | 4 | 0 |
+| 2026-12-08 | bench quick, production (Qwen 4 off) | 0 | 4 | 0 |
+| 2026-12-09 | bench quick, Qwen 4 as an extra reader | 0 | 133 | 0 |
