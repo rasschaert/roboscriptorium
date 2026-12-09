@@ -34,6 +34,11 @@ last on 2026-11-24, so next by 2026-12-01).
 
 ## In flight
 
+- [ ] **Arbiter trees uncapped (`max_depth=4, max_iter=300, l2=5.0, max_features=0.8`)** (branch
+  `trust-trees`, worktree `../robo-trust-trees`, job 68, `work/runs/trust-trees.sh`): trains
+  `ocr-trust-deep.pkl` and `ocr-trust-offers-deep.pkl` on CPU (about 4–6 hours, resumable), then
+  warm `bench tuning` against `work/probes/baselines-latest/tuning.txt` (`ROBO_EXTRA_READERS=`).
+  If tuning gains, run `bench validation`, then merge and promote the models. Agent.
 - [ ] **Qwen 4 as an extra reader: the full tuning bench** (on by default since 2026-12-08, the
   user's word, ahead of it): queued last, 203,438 lines for Qwen 4 (about 37 hours cold,
   resumable); then bench-diff against `work/probes/baselines-latest/tuning.txt` by its rescues

@@ -5,9 +5,10 @@ user. Nothing else lives here (AGENTS.md says which file owns what; decisions.md
 result with its numbers, and git history every earlier version of this file). Rewrite it
 at the end of every session.
 
-**Paused on 2026-12-09 around 11:30 at the user's request** ("can we take a break after shisa
-is done here?"). Everything is committed and pushed. The queue holds the Qwen 4 tuning bench
-(job 65), stashed so it doesn't start by itself.
+**Running on CPU (2026-12-09):** job 68 (`trust-trees`, `work/runs/trust-trees.sh`, no models;
+about 4–6 hours, resumable). GPU work is paused at the user's request ("can we take a break after
+shisa is done here?"): the queue holds the Qwen 4 tuning bench (job 65), stashed so it doesn't
+start by itself. Everything else is committed and pushed.
 
 ## Where things stand (2026-12-09)
 
@@ -82,17 +83,26 @@ order:
    crop) in the same change. Its follow-up (checklist, "Edge crops meeting the lost-line
    reader"): on the Bantam scan it still makes 79 wrong words; read them one by one
    (`bench-diff`) before building anything.
-4. **Poor scans, next**: after edge crops, what is left on the Bantam scan by cause
+4. **Arbiter trees uncapped** (`trust.Trees.fit`, branch `trust-trees`, worktree
+   `../robo-trust-trees`, job 68, `work/runs/trust-trees.sh`): all 20 seeds of `ocr-trust.pkl`
+   and `ocr-trust-offers.pkl` were hitting `max_iter=100`; LOO sweep over the 23 trainable books
+   cut silent errors 490/148/72/27 → 452/126/63/24 at 0/0.25/0.5/1.0 q/p with
+   `max_depth=4, max_iter=300, l2_regularization=5.0, max_features=0.8` (decisions.md). Job 68
+   trains `work/models/ocr-trust-deep.pkl` and `work/models/ocr-trust-offers-deep.pkl`, then runs
+   warm `bench tuning` against `work/probes/baselines-latest/tuning.txt` (`ROBO_EXTRA_READERS=`).
+   If tuning gains, run `bench validation`, then merge `trust-trees` and promote the models (and
+   update `docs/design.md`).
+5. **Poor scans, next**: after edge crops, what is left on the Bantam scan by cause
    (letters misread, missing text, words); then the user's scans that look like it.
-5. **The user's other books**, each rebuilt overnight, never during the user's day; with
+6. **The user's other books**, each rebuilt overnight, never during the user's day; with
    Qwen 4 on, a cold build costs about 0.5 s a line more (Pieter Daens' 24,322 lines took
    about 4 h 15 min of Qwen 4 reading). Those built before 2026-11-19 also pay a one-time
    first pass of the accent and speck offers: Hoe wij verdwijnen (waits on the user's
    read-through), Ex-minnaar, Andere levens (seven candidate misprints wait on the user),
    De kus in de nacht. Een Russische roman is on hold for three photographed pages.
-6. **The learned models retrained with the four new tuning books** (`bench.NOT_YET_LEARNED`;
+7. **The learned models retrained with the four new tuning books** (`bench.NOT_YET_LEARNED`;
    checklist): until then the bench scores them with the full models.
-7. **Heldere hemel's headings**: the build finds 2 of 8 (checklist).
+8. **Heldere hemel's headings**: the build finds 2 of 8 (checklist).
 
 ## Waits on the user
 
@@ -121,7 +131,7 @@ order:
 
 ## Branches and worktrees
 
-Live: `edge-crops` (`../robo-edge-crops`), to merge (thread 3). Kept as the record of tried ideas, unmerged or
+Live: `trust-trees` (`../robo-trust-trees`, job 68 running), `edge-crops` (`../robo-edge-crops`), to merge (thread 3). Kept as the record of tried ideas, unmerged or
 merged, none needed: `render-columns`, `render-kern`, `quote-closing` (parked at its quick
 test), `render-differ`, `render-caps`, `seeing-judges` (not taken), `shisa-seat` (merged),
 `smallcaps-size` (not taken), `speck-offers` (off), `trust26-ctl`, `trust26-caps`, `py315`.
@@ -130,4 +140,5 @@ test), `render-differ`, `render-caps`, `seeing-judges` (not taken), `shisa-seat`
 
 Everything done on 2026-12-08 and 09 is in decisions.md under those dates: Qwen 4 screened
 as reader and judge (a reader's candidate, no judge), its short test inside the build, its
-quick bench, the bench's matching across a line-end hyphen, and Qwen 4 switched on.
+quick bench, the bench's matching across a line-end hyphen, Qwen 4 switched on, and the
+arbiter trees' LOO sweep and queued retrain (branch `trust-trees`, job 68).
