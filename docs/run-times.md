@@ -1779,3 +1779,4 @@ pages an hour to 113 over a stretch only partly in Low Power Mode (2026-10-14).
 | 2026-12-08 | bench validation, production baseline at 95c9265 | 0 | 4 | 0 |
 | 2026-12-08 | bench quick, production (Qwen 4 off) | 0 | 4 | 0 |
 | 2026-12-09 | bench quick, Qwen 4 as an extra reader | 0 | 133 | 0 |
+| 2026-12-09 | pieter-daens rebuilt with Qwen 4 as an extra reader | 781 | 620 | 0 |
