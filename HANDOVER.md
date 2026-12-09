@@ -5,51 +5,37 @@ user. Nothing else lives here (AGENTS.md says which file owns what; decisions.md
 result with its numbers, and git history every earlier version of this file). Rewrite it
 at the end of every session.
 
-**Back at work on 2026-12-08; runs going overnight, unattended** (the user: "you need to
-do unattended work overnight, 1p will be locked, proceed regardless"). Commits that need
-1Password wait for its unlock in the morning: what isn't committed is listed below.
+**Paused on 2026-12-09 around 11:30 at the user's request** ("can we take a break after shisa
+is done here?"). Everything is committed and pushed. The queue holds the Qwen 4 tuning bench
+(job 65), stashed so it doesn't start by itself.
 
-## Overnight, 2026-12-08 → 09 (job queue, group gpu, in this order)
+## Where things stand (2026-12-09)
 
-1. `qwen4-extra-reader`: Qwen 4's short test in the build (`experiments/probe_extra_reader.py`,
-   15 pages, its readings first so the judges don't wait on it).
-2. `baselines`: production baselines, tuning then validation, Qwen 4 off
-   (`ROBO_EXTRA_READERS=`), files named in `work/probes/baselines-latest/`.
-3. `bench-quick-qwen4-off`, then `bench-quick-qwen4-on`: `bench quick` without and with Qwen 4,
-   read against each other with `bench-diff`, by its rescues first. The full tuning bench
-   was stopped after 1,000 lines: with the sets whole books, Qwen 4 reads 203,438 lines
-   for it, about 37 hours cold.
-4. `pieter-daens-qwen4`: Pieter Daens rebuilt with Qwen 4 on (from page 607 for clef, then
-   the other judges), its questions sampled.
-5. `bench-qwen4-tuning`: the full tuning bench with Qwen 4, last; its readings keep as it
-   goes, so it runs in pieces and the user's builds pause it.
-
-Committed and pushed on 2026-12-09: Qwen 4 on by default, its docs, and the bench counting a
-question about a word broken at a line end (merged from `bench-adjacent`).
+- **Qwen 4 is on as an extra reader in every build** (`config.extra_readers`, the uncensored
+  `hf.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q4_K_M`; the user, 2026-12-08: "let's
+  optimistacally put qwen 4 to work, use it for builds"). Its readings become offers to the
+  judges; it is no judge itself. The evidence so far and its numbers: docs/models.md (its row)
+  and decisions.md, 2026-12-08 and 09. Not settled until its full tuning bench (thread 2).
+- **Pieter Daens was rebuilt overnight with Qwen 4 on** (job 64): the build ended 11:28,
+  `work/pieter-daens/epubs/pieter-daens-2026-12-09.epub`, 244 paragraphs changed since the
+  2026-11-14 build (`work/pieter-daens/epubs/pieter-daens-changes.txt`). Its questions,
+  sampled: `work/runs/pieter-daens-questions.txt`.
+- **The bench counts a question about a word broken at a line end** (`quality.catches`,
+  merged 2026-12-09): the baselines in `work/probes/baselines-latest/` were scored before it;
+  re-score them (`bench` on warm caches) before reading a bench against them.
 
 ## Coming back: start here
 
-1. Read the plan below (also at the top of docs/checklist.md, "The plan now"), then this
-   file's "Open threads" in order.
-2. Bring the machine up and check it (each line its own command):
+1. Bring the machine up and check it (each line its own command):
    ```
    experiments/queue.sh status
    experiments/gpu-now.sh
    uv run roboscriptorium doctor
    experiments/detached.sh battery-guard experiments/battery_guard.sh
    ```
-   `doctor` first if Ollama updated itself while away (it does, unpinned): a new Ollama
-   has broken the decision models before (docs/models.md, Setup). The battery guard also
-   frees memory (below); start it before any model run. If a guard is already running,
-   quit its screen first (`screen -S robo-battery-guard -X quit`); a new guard ends an old
-   one itself.
-3. Make fresh baselines before measuring anything (the sets changed on 2026-11-25, and a
-   few weeks of Ollama and model updates may move scores):
-   ```
-   experiments/queue.sh add gpu baselines -- zsh work/runs/baselines.sh
-   ```
-   (`work/runs/baselines.sh`, one book at a time; it writes the bench files' names to
-   `work/probes/baselines-latest/`.)
+   `doctor` first if Ollama updated itself meanwhile (it does, unpinned). If a guard is
+   already running, a new guard ends the old one itself.
+2. Open threads below, in order.
 
 ## The plan (agreed 2026-11-25)
 
@@ -67,55 +53,50 @@ order:
 4. One progress number a week: silent places a page on the newest pairs and the user's
    books, not on tuning.
 
-## Restarting after the holiday
-
-After the start-here steps above, open the queue and resume Pieter Daens' rebuild
-(overnight, never during the user's day):
-```
-for g in gpu cpu light download; do pueue start -g $g; done
-experiments/queue.sh add gpu pieter-daens-rebuild -- zsh work/runs/pieter-daens-rebuild.sh
-```
-Then merge edge crops once it ends (thread 2), and run the baselines.
-
 ## Open threads, in order
 
-1. **Pieter Daens' review**, when the user chooses to do it (don't assume when): command
-   once the sample is read and found fit: `uv run roboscriptorium review work/pieter-daens`. If the user did
-   it, rebuild with their answers and check the rebuild diff
-   (`experiments/rebuild_diff.py`) before calling it done.
-2. **Edge crops** (`readers.grown_to_ink`): a line's crop grows to the ink its text-layer
-   box cut off past the crop's margin; boxes on the same printed line bound it; two
-   tangled boxes grow on neither side. TAKEN on all three benches (decisions.md), held
-   back only until Pieter Daens' rebuild ends. If `git log main` doesn't show it merged:
+1. **Pieter Daens' questions, read by the agent** before the user is sent to review: read
+   `work/runs/pieter-daens-questions.txt` and its crops (never obvious ones), compare the
+   count with the 2026-11-14 build, skim the 244 changed paragraphs for anything Qwen 4's
+   offers broke. Then tell the user it is ready; the review is theirs to time:
+   `uv run roboscriptorium review work/pieter-daens`. After it, rebuild with the answers and
+   check the rebuild diff (`experiments/rebuild_diff.py`).
+2. **Qwen 4's full tuning bench** (job 65, `work/runs/bench-qwen4-tuning.sh`, stashed): about
+   37 hours cold, resumable (its readings keep as it goes). Decide first whether edge crops
+   (thread 3) merges before it: merged first, the bench measures both together against
+   baselines that have neither; merged after, edge crops' benches need its caches again.
+   Cleanest: merge edge crops, re-run the baselines (`work/runs/baselines.sh`, Qwen 4 off),
+   then this bench. Start it with `pueue enqueue 65`. Read it with `bench-diff` against the
+   baselines, by its rescues first; validation only if tuning gains.
+3. **Edge crops** (`readers.grown_to_ink`, branch `edge-crops`, worktree `../robo-edge-crops`):
+   a line's crop grows to the ink its text-layer box cut off. TAKEN on all three benches
+   (decisions.md), held back only until Pieter Daens' rebuild ended, which it now has:
    ```
    git -C ../robo-edge-crops rebase main
    uv run --project ../robo-edge-crops pytest -q
    git merge --ff-only edge-crops
    git push origin main
    ```
-   then docs/design.md (what it catches, the benches), docs/modules.md (`readers`) and
-   docs/how-it-works.md (the readers' crop) in the same change. Its follow-up (checklist, "Edge crops
-   meeting the lost-line reader"): on the Bantam scan it still makes 79 wrong words, some
-   where the text layer lost a page's last lines; read those one by one (`bench-diff`)
-   before building anything.
-3. **Fresh baselines** (step 3 above, `work/runs/baselines.sh`): every later bench is read
-   against them.
+   then docs/design.md, docs/modules.md (`readers`) and docs/how-it-works.md (the readers'
+   crop) in the same change. Its follow-up (checklist, "Edge crops meeting the lost-line
+   reader"): on the Bantam scan it still makes 79 wrong words; read them one by one
+   (`bench-diff`) before building anything.
 4. **Poor scans, next**: after edge crops, what is left on the Bantam scan by cause
    (letters misread, missing text, words); then the user's scans that look like it.
-5. **The user's other books**, each rebuilt overnight, never during the user's day: those
-   built before 2026-11-19 pay a one-time first pass of the accent and speck offers (about
-   an hour per 300 pages more): Hoe wij verdwijnen (waits on the user's read-through),
-   Ex-minnaar, Andere levens (seven candidate misprints wait on the user), De kus in de
-   nacht. Een Russische roman is on hold for three photographed pages.
+5. **The user's other books**, each rebuilt overnight, never during the user's day; with
+   Qwen 4 on, a cold build costs about 0.5 s a line more (Pieter Daens' 24,322 lines took
+   about 4 h 15 min of Qwen 4 reading). Those built before 2026-11-19 also pay a one-time
+   first pass of the accent and speck offers: Hoe wij verdwijnen (waits on the user's
+   read-through), Ex-minnaar, Andere levens (seven candidate misprints wait on the user),
+   De kus in de nacht. Een Russische roman is on hold for three photographed pages.
 6. **The learned models retrained with the four new tuning books** (`bench.NOT_YET_LEARNED`;
    checklist): until then the bench scores them with the full models.
-7. **Heldere hemel's headings**: the build finds 2 of 8; its sections open at an italic part
-   line over a three-line title, as its e-book has them (checklist).
+7. **Heldere hemel's headings**: the build finds 2 of 8 (checklist).
 
 ## Waits on the user
 
-- Pieter Daens' review (thread 1), whenever the user chooses, once the agent has said it
-  is ready.
+- Pieter Daens' review (thread 1), whenever the user chooses, once the agent has read its
+  questions and said it is ready.
 - Golden pairs: none needed. If one comes up, a second poor scan with its publisher's
   e-book would let poor scans validate too (none does yet).
 - Disk housekeeping (checklist, **user**: disk).
@@ -139,15 +120,13 @@ Then merge edge crops once it ends (thread 2), and run the baselines.
 
 ## Branches and worktrees
 
-Live: `edge-crops` (`../robo-edge-crops`). Kept as the record of tried ideas, unmerged or
+Live: `edge-crops` (`../robo-edge-crops`), to merge (thread 3). Kept as the record of tried ideas, unmerged or
 merged, none needed: `render-columns`, `render-kern`, `quote-closing` (parked at its quick
 test), `render-differ`, `render-caps`, `seeing-judges` (not taken), `shisa-seat` (merged),
 `smallcaps-size` (not taken), `speck-offers` (off), `trust26-ctl`, `trust26-caps`, `py315`.
 
 ## Today's record
 
-Everything done on 2026-11-24 and 25 is in decisions.md under those dates: the small
-capitals probes (all null), the set review (seven references' scene breaks declared), five
-new golden pairs (In haar schoenen, Heldere hemel, Vele hemels, The Illustrated Man twice)
-and their first looks, Au pair's small capitals in its reference (`capital_words`), the
-memory guard, the reordered plan, and edge crops.
+Everything done on 2026-12-08 and 09 is in decisions.md under those dates: Qwen 4 screened
+as reader and judge (a reader's candidate, no judge), its short test inside the build, its
+quick bench, the bench's matching across a line-end hyphen, and Qwen 4 switched on.
