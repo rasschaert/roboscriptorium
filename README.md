@@ -56,7 +56,6 @@ with 64 GB; two of the models are MLX builds), [uv](https://docs.astral.sh/uv/),
 ```sh
 ollama pull glm-ocr:bf16
 ollama pull qwen3.8:27b-nvfp4
-ollama pull hf.co/AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF:Q4_K_M
 ollama pull clef:27b
 ollama pull clef-flash:9b
 ollama pull autotrust-jev:35b-nvfp4

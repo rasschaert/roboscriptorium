@@ -523,7 +523,7 @@ is made silent and no other word changes; validation asks 5 more for none of its
 (2026-11-17). Its failure: an offer arbiter is trained on few right offers (18 in the
 accent run's data), so it asks rather than fixes.
 
-## Extra readers as offers (Qwen 4 on)
+## Extra readers as offers (off)
 
 A reader too weak to vote can still read what the readers in use all miss. On the short
 test for silent errors (`experiments/silent_screen.py`, 97 of the tuning bench's) the
@@ -545,6 +545,13 @@ reader set v3 and breaks 2. Its failure: on lines the layer reads right it misre
 of 320 (qwen3.8 1), real-word swaps among them, which only the judges stand between
 and the book. The bench of tuning with it against the fresh baseline decides whether
 it stays.
+
+Off again in builds (the user, 2026-12-09), kept for its bench: on Pieter Daens it raised
+the reading questions 252 → 631. At 314 places it moved a stop inside a closing quote the
+print sets before it ("Rijn’." read "Rijn.’"), and its version split the judges where the
+arbiter used to mend the line alone. The arbiter weighs each judge as trained, without
+an offer that is wrong the same way throughout a book; an arbiter trained with the
+reader's own readings is what could bring it back.
 
 ## The outer mark of a nested quotation (off)
 

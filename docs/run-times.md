@@ -1780,3 +1780,7 @@ pages an hour to 113 over a stretch only partly in Low Power Mode (2026-10-14).
 | 2026-12-08 | bench quick, production (Qwen 4 off) | 0 | 4 | 0 |
 | 2026-12-09 | bench quick, Qwen 4 as an extra reader | 0 | 133 | 0 |
 | 2026-12-09 | pieter-daens rebuilt with Qwen 4 as an extra reader | 781 | 620 | 0 |
+| 2026-12-09 | train arbiter, trust-trees-base (d=4, iter=300, l2=5, mf=0.8) | 0 | 89 | 0 |
+| 2026-12-09 | train arbiter, trust-trees-offers (d=4, iter=300, l2=5, mf=0.8) | 0 | 96 | 0 |
+| 2026-12-09 | bench tuning, trust-trees (d=4, iter=300, l2=5, mf=0.8) | 0 | 6 | 0 |
+| 2026-12-09 | bench tuning, production baseline re-scored at d455519 | 0 | 6 | 0 |

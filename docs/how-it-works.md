@@ -58,7 +58,7 @@ handled yet, nor any input but PDF.
 | Role | Model | What it does | Kind |
 | --- | --- | --- | --- |
 | spotter | DocLayout-YOLO | marks figures, captions, titles and page furniture on each page image | vision model |
-| readers | glm-ocr, tesseract, qwen3.8, Qwen 4 | read the text again from the scan | generative models and a classic OCR program |
+| readers | glm-ocr, tesseract, qwen3.8 | read the text again from the scan | generative models and a classic OCR program |
 | sorter | clef-flash:9b | decides what each doubtful line is | decision model |
 | judges | clef:27b, autotrust-jev 35B, d3 9B, render and compare, Winnow-12B, autotrust-jev 9B, Shisa DE-1, the word list | each pick a version of a suspect | decision models and plain code |
 | arbiter | the trust model (`trust.py`) | fixes, keeps, or asks about each suspect | trees trained on golden books |
@@ -243,12 +243,13 @@ Every body line is read again by the four readers, short lines included:
 | glm-ocr | the line's crop | letters and words | drops quote marks and diaereses |
 | tesseract | the whole page, finding the lines itself | words at the edge of a crop, dashes | punctuation, opening quotes |
 | qwen3.8, told the book's style | the line's crop | quote marks | sometimes writes a plausible but wrong word |
-| Qwen 4, told the book's style | the line's crop | what the others all miss: small capitals, a quotation opening inside another, rare letters such as the Turkish ı | drops or doubles letters, swaps in a likelier word |
 
-Qwen 4 reads as an *extra reader*: the arbiter hasn't learned how far to believe it, so
-where its reading differs from the agreed text, its version goes to the judges as one
-more choice and stands or falls by their votes. It is the uncensored build of Qwen 4
-(its refusals edited out), and it reads twice as fast as qwen3.8.
+An *extra reader* can be switched on (`ROBO_EXTRA_READERS`): the arbiter hasn't learned
+how far to believe it, so where its reading differs from the agreed text, its version
+goes to the judges as one more choice and stands or falls by their votes. None is on.
+Qwen 4 was, and reads what the others all miss (small capitals, a quotation opening
+inside another, the Turkish ı), but it also sets a book's quotes the English way ("Rijn.’"
+for the print's "Rijn’."), so often that its offers doubled a book's questions.
 
 A crop reaches one em past each end of the line and a few points above and below
 it. It stops at the next line's box, so a reader never sees part of another line.
