@@ -104,7 +104,12 @@ class Trees:
 
         self.models = [
             HistGradientBoostingClassifier(
-                max_depth=3, min_samples_leaf=20, l2_regularization=1.0, random_state=seed
+                max_depth=4,
+                max_iter=300,
+                min_samples_leaf=20,
+                l2_regularization=5.0,
+                max_features=0.8,
+                random_state=seed,
             ).fit(X, y)
             for seed in range(self.seeds)
         ]
@@ -152,10 +157,6 @@ def calibrate(sure: list[float], right: list[bool]) -> Curve:
     model = LogisticRegression(C=1e6, max_iter=1000)
     model.fit(_log_odds(np.array(sure))[:, None], hit)
     return Curve(float(model.coef_[0][0]), float(model.intercept_[0]))
-
-
-def _plain(text: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn")
 
 
 def _letters(text: str) -> str:
