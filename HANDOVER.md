@@ -59,7 +59,10 @@ order:
 
 ## Open threads, in order
 
-1. **Pieter Daens' questions, read by the agent** before the user is sent to review: read
+1. **Pieter Daens' questions, read by the agent** before the user is sent to review. Read
+   on 2026-12-09: Qwen 4's offers raised the reading questions 252 → 631, mostly its English
+   quote order against the print's ("Rijn’." offered as "Rijn.’"; decisions.md, 2026-12-09).
+   Proposed to the user; the review waits on their answer. Then: read
    `work/runs/pieter-daens-questions.txt` and its crops (never obvious ones), compare the
    count with the 2026-11-14 build, skim the 244 changed paragraphs for anything Qwen 4's
    offers broke. Then tell the user it is ready; the review is theirs to time:
