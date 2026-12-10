@@ -1784,3 +1784,6 @@ pages an hour to 113 over a stretch only partly in Low Power Mode (2026-10-14).
 | 2026-12-09 | train arbiter, trust-trees-offers (d=4, iter=300, l2=5, mf=0.8) | 0 | 96 | 0 |
 | 2026-12-09 | bench tuning, trust-trees (d=4, iter=300, l2=5, mf=0.8) | 0 | 6 | 0 |
 | 2026-12-09 | bench tuning, production baseline re-scored at d455519 | 0 | 6 | 0 |
+| 2026-12-10 | bench tuning, production baseline at 7b43159 | 0 | 139 | 0 |
+| 2026-12-10 | bench validation, production baseline at 0c92214 | 0 | 20 | 0 |
+| 2026-12-10 | bench validation, trust-trees (d=4, iter=300, l2=5, mf=0.8) | 0 | 21 | 0 |
