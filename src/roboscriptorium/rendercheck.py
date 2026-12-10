@@ -41,7 +41,7 @@ MARK_MODEL = "render-mark"
 # The cached match's format.
 VERSION = 2
 # How a place is cut and drawn: part of the judge's answers' cache key.
-FITS = 12
+FITS = 15
 # How a mark is drawn and scored: part of the accent offers' cache key (`Judge.marks`).
 MARKS = 10
 DPI = 400
@@ -61,10 +61,14 @@ SPREADS = (-3, 0, 3, 5)
 WORD_GAP = 0.2
 # Ink no wider and hardly taller than this, in line heights, is a dot.
 DOT = 0.16
-# An ellipsis set with its dots apart: the blank between two dots, in ems.
-DOT_GAPS = (0.08, 0.16, 0.26, 0.4)
-# A closing quote set over the stop before it, as some books kern it: how far left, in ems.
+# An ellipsis set as stops: the blank added between two dots, in ems (none: the stops'
+# own spacing, which a face's "…" glyph sets wider).
+DOT_GAPS = (0.0, 0.08, 0.16, 0.26, 0.4)
+# A closing quote set over an ellipsis's last dot, as some books kern it: how far left, in ems.
 KERNS = (-0.12, -0.22, -0.32)
+# A stop or comma and a closing quote set tight, in either order: the second mark pulled
+# back this far, in ems. Further, the quote of ".’" lands before the stop and draws "’.".
+TUCK = -0.12
 # Small capitals drawn as capitals at this share of their size.
 SMALL_CAPS = (0.74, 0.82)
 # An ordinal's ending set as a superscript ("14ᵉ"): its share of the size, and how far
@@ -80,6 +84,7 @@ DISPLAY = 1.3
 _NOT_TEXT = re.compile(r"Bold|Black|Semibold|Demi|Italic|Heavy", re.I)
 _PLAIN = re.compile(r"regular|roman", re.I)
 _STOP_QUOTE = re.compile(r"([.,…])([’”'\"])")
+_QUOTE_STOP = re.compile(r"([’”'\"])([.,])")
 # What a book may set in small capitals: a run of capitals, or a capital no letter touches
 # (Andere levens' small-capital "T" in "T-shirt", 2026-11-14), never one opening a word.
 _SMALL = re.compile(r"[A-ZÀ-Þ]{2,}|(?<![^\W\d_])[A-ZÀ-Þ](?![^\W\d_])")
@@ -497,12 +502,16 @@ def place_ink(
     scale = DPI / 72
     left, right = round((x0 - clip.x0) * scale), round((x1 - clip.x0) * scale)
     mask = grey > 0.5
-    cols = mask.any(0)
+    # Blanks are sought between the line's own top and baseline: the line above's
+    # descenders and the line below's ascenders reach into the strip and bridge them.
+    own = mask[max(0, round((y0 - clip.y0) * scale)) : round((y1 - clip.y0) * scale) + 1]
+    band = own if own.any() else mask
+    cols = band.any(0)
     gap = max(4, round(high * scale * WORD_GAP))
     dot = max(3, round(high * scale * DOT))
 
     def is_dot(c0: int, c1: int) -> bool:
-        rows = np.where(mask[:, c0:c1].any(1))[0]
+        rows = np.where(band[:, c0:c1].any(1))[0]
         return 0 < c1 - c0 <= dot and len(rows) > 0 and rows[-1] - rows[0] < dot * 1.5
 
     # Outward from just inside the span's box to the first blank as wide as a word space,
@@ -590,15 +599,18 @@ def _pieces(face: Face, pieces: list[tuple]) -> np.ndarray | None:
 
 
 def drawings(face: Face, version: str) -> list[np.ndarray]:
-    """The ways a book may set a version: as the font spaces it; with a closing quote
-    kerned over the stop before it; with an ellipsis's dots apart; with a run of
-    capitals, or a capital no letter touches, as small capitals; with an ordinal's
-    ending as a superscript; each of these in the font's other figures where the version
-    has digits; and as the face's italic sets it, where it has one."""
+    """The ways a book may set a version: as the font spaces it; with a stop or comma and
+    a closing quote set tight in either order, or a closing quote kerned over an ellipsis;
+    with an ellipsis's dots apart; with a run of capitals, or a capital no letter touches,
+    as small capitals; with an ordinal's ending as a superscript; each of these in the
+    font's other figures where the version has digits; and as the face's italic sets it,
+    where it has one."""
     ways = [[(version, 1.0, 0.0)]]
     if m := _STOP_QUOTE.search(version):
-        for kern in KERNS:
+        for kern in KERNS if m.group(1) == "…" else (TUCK,):
             ways.append([(version[: m.end(1)], 1.0, 0.0), (version[m.end(1) :], 1.0, kern)])
+    if m := _QUOTE_STOP.search(version):
+        ways.append([(version[: m.end(1)], 1.0, 0.0), (version[m.end(1) :], 1.0, TUCK)])
     if m := _DOTS.search(version):
         for gap in DOT_GAPS:
             ways.append(

@@ -400,3 +400,60 @@ def test_the_italic_is_weighed_only_where_the_versions_differ_in_letters_beyond_
     assert not rendercheck.italic_tells(["Puan,", "Puan,’"])
     # Nor where they differ only in case: an italic I is an l or i but for its height.
     assert not rendercheck.italic_tells(["Illustrated", "illustrated"])
+
+
+def test_on_a_tightly_leaded_page_the_neighbours_ink_does_not_bridge_the_word_spaces(tmp_path):
+    path = tmp_path / "tight.pdf"
+    doc = pymupdf.open()
+    page = doc.new_page(width=400, height=120)
+    page.insert_text((30, 48), "gjpqy gjpqy gjpqy gjpqy gjpqy gjpqy", fontname="helv", fontsize=14)
+    page.insert_text((30, 60), "there the world... He jumps", fontname="helv", fontsize=14)
+    page.insert_text((30, 72), "Tlkhd Tlkhd Tlkhd Tlkhd Tlkhd Tlkhd", fontname="helv", fontsize=14)
+    word = next(w for w in page.get_text("words") if w[4].startswith("world"))
+    doc.save(path)
+    with pymupdf.open(path) as d:
+        dots = rendercheck.place_ink(d[0], word[:4])
+        he = next(w for w in d[0].get_text("words") if w[4] == "He")
+    wide = (he[0] - word[0]) * rendercheck.DPI / 72
+    # The strip holds the word and its dots, and stops short of the next word.
+    assert (word[2] - word[0]) * rendercheck.DPI / 72 <= dots.shape[1] < wide + 40
+
+
+def test_an_ellipsis_is_drawn_as_stops_at_their_own_spacing_too():
+    face = rendercheck.Face(lambda px: ImageFont.load_default(px))
+    stops = rendercheck._pieces(face, [("world...", 1.0, 0.0)])
+    assert any(
+        g.shape == stops.shape and (g == stops).all() for g in rendercheck.drawings(face, "world…")
+    )
+
+
+@pytest.mark.parametrize(
+    ("printed", "versions", "picked"),
+    [
+        ("world'.", ["world.'", "world'."], "b"),
+        ("world.'", ["world.'", "world'."], "a"),
+        ("world',", ["world,'", "world',"], "b"),
+        pytest.param(
+            "world,'",
+            ["world,'", "world',"],
+            "a",
+            # A comma tucked under the quote can pass for ",'": 2 of 1,020 on the tuning books.
+            marks=pytest.mark.xfail(strict=True, reason="the tuck's known cost"),
+        ),
+    ],
+)
+def test_a_stop_and_a_closing_quote_are_told_apart_in_either_order(
+    tmp_path, printed, versions, picked
+):
+    path, box = _scan(tmp_path, printed)
+    state = {"page": 1, "line": 0, "readings": versions, "box": [round(v, 1) for v in box]}
+    assert _judge(path).decide(state, _question(versions))["reading"].value == picked
+
+
+def test_either_order_of_a_stop_and_quote_is_drawn_as_tightly_and_an_ellipsis_kerned_further():
+    face = rendercheck.Face(lambda px: ImageFont.load_default(px))
+    plain = len(rendercheck.drawings(face, "Rijn"))
+    assert len(rendercheck.drawings(face, "Rijn.’")) == plain + 1
+    assert len(rendercheck.drawings(face, "Rijn’.")) == plain + 1
+    dots = len(rendercheck.DOT_GAPS)
+    assert len(rendercheck.drawings(face, "Rijn…’")) == plain + len(rendercheck.KERNS) + dots
