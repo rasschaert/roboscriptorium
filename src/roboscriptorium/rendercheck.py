@@ -41,7 +41,7 @@ MARK_MODEL = "render-mark"
 # The cached match's format.
 VERSION = 2
 # How a place is cut and drawn: part of the judge's answers' cache key.
-FITS = 12
+FITS = 14
 # How a mark is drawn and scored: part of the accent offers' cache key (`Judge.marks`).
 MARKS = 10
 DPI = 400
@@ -63,8 +63,11 @@ WORD_GAP = 0.2
 DOT = 0.16
 # An ellipsis set with its dots apart: the blank between two dots, in ems.
 DOT_GAPS = (0.08, 0.16, 0.26, 0.4)
-# A closing quote set over the stop before it, as some books kern it: how far left, in ems.
+# A closing quote set over an ellipsis's last dot, as some books kern it: how far left, in ems.
 KERNS = (-0.12, -0.22, -0.32)
+# A stop or comma and a closing quote set tight, in either order: the second mark pulled
+# back this far, in ems. Further, the quote of ".’" lands before the stop and draws "’.".
+TUCK = -0.12
 # Small capitals drawn as capitals at this share of their size.
 SMALL_CAPS = (0.74, 0.82)
 # An ordinal's ending set as a superscript ("14ᵉ"): its share of the size, and how far
@@ -80,6 +83,7 @@ DISPLAY = 1.3
 _NOT_TEXT = re.compile(r"Bold|Black|Semibold|Demi|Italic|Heavy", re.I)
 _PLAIN = re.compile(r"regular|roman", re.I)
 _STOP_QUOTE = re.compile(r"([.,…])([’”'\"])")
+_QUOTE_STOP = re.compile(r"([’”'\"])([.,])")
 # What a book may set in small capitals: a run of capitals, or a capital no letter touches
 # (Andere levens' small-capital "T" in "T-shirt", 2026-11-14), never one opening a word.
 _SMALL = re.compile(r"[A-ZÀ-Þ]{2,}|(?<![^\W\d_])[A-ZÀ-Þ](?![^\W\d_])")
@@ -590,15 +594,18 @@ def _pieces(face: Face, pieces: list[tuple]) -> np.ndarray | None:
 
 
 def drawings(face: Face, version: str) -> list[np.ndarray]:
-    """The ways a book may set a version: as the font spaces it; with a closing quote
-    kerned over the stop before it; with an ellipsis's dots apart; with a run of
-    capitals, or a capital no letter touches, as small capitals; with an ordinal's
-    ending as a superscript; each of these in the font's other figures where the version
-    has digits; and as the face's italic sets it, where it has one."""
+    """The ways a book may set a version: as the font spaces it; with a stop or comma and
+    a closing quote set tight in either order, or a closing quote kerned over an ellipsis;
+    with an ellipsis's dots apart; with a run of capitals, or a capital no letter touches,
+    as small capitals; with an ordinal's ending as a superscript; each of these in the
+    font's other figures where the version has digits; and as the face's italic sets it,
+    where it has one."""
     ways = [[(version, 1.0, 0.0)]]
     if m := _STOP_QUOTE.search(version):
-        for kern in KERNS:
+        for kern in KERNS if m.group(1) == "…" else (TUCK,):
             ways.append([(version[: m.end(1)], 1.0, 0.0), (version[m.end(1) :], 1.0, kern)])
+    if m := _QUOTE_STOP.search(version):
+        ways.append([(version[: m.end(1)], 1.0, 0.0), (version[m.end(1) :], 1.0, TUCK)])
     if m := _DOTS.search(version):
         for gap in DOT_GAPS:
             ways.append(

@@ -400,3 +400,35 @@ def test_the_italic_is_weighed_only_where_the_versions_differ_in_letters_beyond_
     assert not rendercheck.italic_tells(["Puan,", "Puan,’"])
     # Nor where they differ only in case: an italic I is an l or i but for its height.
     assert not rendercheck.italic_tells(["Illustrated", "illustrated"])
+
+
+@pytest.mark.parametrize(
+    ("printed", "versions", "picked"),
+    [
+        ("world'.", ["world.'", "world'."], "b"),
+        ("world.'", ["world.'", "world'."], "a"),
+        ("world',", ["world,'", "world',"], "b"),
+        pytest.param(
+            "world,'",
+            ["world,'", "world',"],
+            "a",
+            # A comma tucked under the quote can pass for ",'": 2 of 1,020 on the tuning books.
+            marks=pytest.mark.xfail(strict=True, reason="the tuck's known cost"),
+        ),
+    ],
+)
+def test_a_stop_and_a_closing_quote_are_told_apart_in_either_order(
+    tmp_path, printed, versions, picked
+):
+    path, box = _scan(tmp_path, printed)
+    state = {"page": 1, "line": 0, "readings": versions, "box": [round(v, 1) for v in box]}
+    assert _judge(path).decide(state, _question(versions))["reading"].value == picked
+
+
+def test_either_order_of_a_stop_and_quote_is_drawn_as_tightly_and_an_ellipsis_kerned_further():
+    face = rendercheck.Face(lambda px: ImageFont.load_default(px))
+    plain = len(rendercheck.drawings(face, "Rijn"))
+    assert len(rendercheck.drawings(face, "Rijn.’")) == plain + 1
+    assert len(rendercheck.drawings(face, "Rijn’.")) == plain + 1
+    dots = len(rendercheck.DOT_GAPS)
+    assert len(rendercheck.drawings(face, "Rijn…’")) == plain + len(rendercheck.KERNS) + dots

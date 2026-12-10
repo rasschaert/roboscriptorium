@@ -447,8 +447,8 @@ scan: words of the text layer cut out along their ink, drawn in every font of a 
 faces that draw a suspect very differently, so the best five text cuts are ranked again
 by the judge's own fit: 150 plain words of the layer, each cut as a suspect is and drawn
 at the book's size. book.toml's `typeface`, which `init` drafts from the match, overrules
-it. A version is drawn the ways a book may set it: as the font spaces it, with a closing
-quote kerned over the stop before it, with an ellipsis's dots apart, with a run of
+it. A version is drawn the ways a book may set it: as the font spaces it, with a stop or
+comma and a closing quote set tight in either order, a closing quote kerned over an ellipsis, with an ellipsis's dots apart, with a run of
 capitals as small capitals, with an ordinal's ending as a superscript ("14ᵉ"), and with digits in
 the font's old-style figures where it has them at code points of their own (Adobe's do).
 Where the versions differ in letters beyond case and in no mark (`italic_tells`), each is
@@ -505,6 +505,16 @@ arbiters, validation then no change. On by default since 2026-11-13 at the user'
 with its weak spots (punctuation, books whose typeface the library lacks) still being
 worked on.
 
+
+A stop and a closing quote are tucked together by 0.12 em in either order ("Rijn’." and
+"Rijn.’" alike, `TUCK`); only after an ellipsis is the quote kerned further. Kerned 0.22
+or 0.32 em, ".’" drew its quote before the stop, the other order's shape: on Pieter Daens'
+308 places where Qwen 4 offered ".’" the fit picked the print's "’." at 15, and with the
+tuck at 303 (`experiments/probe_render_quote_kern.py`, 2026-12-10). On the tuning books'
+own words ending in the two marks, labelled by the golden text (2,913 places): 2,888
+right → 2,898 (fixed 22, made 12; ".’" 2,689 → 2,679, "’." 199 → 219). Its cost: a
+comma tucked under the quote can pass for ",’" (2 of 1,020). Benched on tuning, then
+validation if tuning gains.
 
 A capital no letter touches ("T-shirt", "zag T.") is drawn as a small capital too, as a
 run of capitals is (`rendercheck._SMALL`), never one opening a word; the best fit
