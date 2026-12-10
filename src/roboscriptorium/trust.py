@@ -27,7 +27,7 @@ from roboscriptorium.files import write_atomic
 from roboscriptorium.ocrcheck import Suspect, _typographic
 from roboscriptorium.reflow import _SPACE_BEFORE_PUNCTUATION
 
-MODEL_VERSION = 6
+MODEL_VERSION = 7
 # A substitution's prior counts only when the training books that show it number this
 # many: one book's reference conventions must not teach every other book.
 MIN_BOOKS = 2
@@ -53,7 +53,7 @@ SEATS = 3
 def width(readings: tuple[str, ...] = READINGS, seats: int = SEATS) -> int:
     """The length of `features` over these readings and judge seats; a saved model of
     another width can't score them."""
-    return 23 + len(readings) + 3 * (seats - SEATS)
+    return 23 + len(readings) + 3 * (seats - SEATS) + 3 * seats
 
 
 FEATURES = width()
@@ -68,6 +68,9 @@ Pairs = dict[str, tuple[int, int]]
 # accents offered were the print against 406 of 543 a reader read, and one count for
 # both had the arbiter asking about the readers' (docs/decisions.md, 2026-11-16).
 UNREAD = "|unread"
+# A substitution table's keys for a judge's record: how often a version was the print
+# where this judge picked it (or didn't), by the version's change, exact and by family.
+JUDGE = "judge|"
 
 
 @dataclass
@@ -296,6 +299,24 @@ def _key(s: Suspect, k: int, apart: bool) -> str:
     return pair(s.ours, s.others[k - 1]) + (UNREAD if apart and _unread(s, k) else "")
 
 
+def _change(s: Suspect, k: int) -> tuple[str, str]:
+    """Version k's change from the layer's, exact and by family; the layer's own version
+    (k 0) as its first rival's change undone."""
+    other = s.others[0] if k == 0 else s.others[k - 1]
+    turn = "~" if k == 0 else ""
+    family = kind(s.ours, other)
+    if family == "letters" and _letters(s.ours) == _letters(other):
+        family = "marks"  # punctuation only: a stop for a comma, a dash for a hyphen
+    return turn + pair(s.ours, other), turn + family
+
+
+def _judge_keys(s: Suspect, k: int, judge: str) -> tuple[str, str]:
+    """Version k's keys in a judge's record (exact change, family), by whether it picked k."""
+    picked = int(s.votes.get(judge) == [s.ours, *s.others][k])
+    exact, family = _change(s, k)
+    return (f"{JUDGE}{judge}|{picked}|{exact}", f"{JUDGE}{judge}|{picked}|*{family}")
+
+
 def pairs_table(suspects: list[Suspect], right: list[list[bool]], books: list[str]) -> Pairs:
     """The substitution priors from labelled suspects (`books` names each one's book),
     pairs seen in fewer than `MIN_BOOKS` books left out, the versions no reading has
@@ -308,6 +329,12 @@ def pairs_table(suspects: list[Suspect], right: list[list[bool]], books: list[st
             counts[key][0] += ok[k]
             counts[key][1] += 1
             seen_in[key].add(book)
+        for k in range(1 + len(s.others)):
+            for judge in s.votes:
+                for key in _judge_keys(s, k, judge):
+                    counts[key][0] += ok[k]
+                    counts[key][1] += 1
+                    seen_in[key].add(book)
     table = {k: (a, n) for k, (a, n) in counts.items() if len(seen_in[k]) >= MIN_BOOKS}
     table[UNREAD] = (0, 0)
     return table
@@ -359,6 +386,7 @@ def features(
     ]
     picks = []
     judges = s.judged_by[:seats]
+    f += records(s, k, judges, seats, pairs or {})
     for model in judges + [""] * (seats - len(judges)):
         picked = s.votes.get(model) == v
         c = s.confidence.get(model, 0.0)
@@ -367,6 +395,24 @@ def features(
     # Whether the vision and the text judge both pick it.
     f.append(float(all(picks[:2])))
     return f + prior(s, k, pairs or {})
+
+
+def records(s: Suspect, k: int, judges: list[str], seats: int, pairs: Pairs) -> list[float]:
+    """Per judge seat, how often a version was the print where its judge picked it the way
+    it picked this one, for this change: the exact change's rate where the training books
+    show it, else its family's (Laplace-smoothed, 0.5 unseen), log(1 + times the exact
+    change was seen), and the family's rate."""
+    out = []
+    for model in judges + [""] * (seats - len(judges)):
+        if not model or model not in s.votes:
+            out += [0.5, 0.0, 0.5]
+            continue
+        exact, family = _judge_keys(s, k, model)
+        a, n = pairs.get(exact, (0, 0))
+        fa, fn = pairs.get(family, (0, 0))
+        rate = (a + 1) / (n + 2) if n else (fa + 1) / (fn + 2)
+        out += [rate, math.log1p(n), (fa + 1) / (fn + 2)]
+    return out
 
 
 def probabilities(trust: Trust, s: Suspect) -> np.ndarray:

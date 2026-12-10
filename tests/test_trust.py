@@ -75,7 +75,8 @@ def test_a_substitution_seen_in_two_books_becomes_a_prior_and_one_books_does_not
     right = [[False, True]] * 10
     books = ["a", "a", "a", "b", "b", "b", "c", "c", "c", "c"]
     pairs = trust.pairs_table(lost_quote + bar, right, books)
-    assert pairs == {"''→'’'": (6, 6), trust.UNREAD: (0, 0)}
+    subs = {k: v for k, v in pairs.items() if not k.startswith(trust.JUDGE)}
+    assert subs == {"''→'’'": (6, 6), trust.UNREAD: (0, 0)}
     # The other version's prior is its share, the layer's the complement; a pair the
     # table lacks is even.
     assert trust.prior(lost_quote[0], 1, pairs)[0] == pytest.approx(7 / 8)
@@ -238,7 +239,7 @@ def test_an_arbiter_with_more_judge_seats_reads_each_and_loads_with_them(tmp_pat
     # Three seats read as before: the fourth and fifth judges aren't seen.
     assert len(trust.features(s, 1)) == trust.FEATURES == trust.width()
     f = trust.features(s, 1, seats=5)
-    assert len(f) == trust.width(seats=5) == trust.FEATURES + 6
+    assert len(f) == trust.width(seats=5) == trust.FEATURES + 12
     # The seats in order: jev against it, d3 for it, pplx@wide not asked (all zeros).
     assert f[-12:-3] == [0.0, -0.7, 0.0, 1.0, 0.6, 0.0, 0.0, 0.0, 0.0]
     model = trust.train([s] * 30, [[False, True]] * 30, seats=5)
@@ -285,3 +286,27 @@ def test_only_a_suspect_with_an_offered_version_takes_the_offer_arbiters_decisio
         speck = replace(_suspect(ours, speckless, speckless, 0.9), support={"glm": (False, False)})
         assert trust.offered(speck), ours
     assert [s.choice for s in trust.merge_offers(base, other)] == ["ours", "other"]
+
+
+def test_a_judges_record_on_one_change_stands_apart_from_its_record_on_another():
+    # The vision judge picks the stop over the comma the print has, and is right on quotes.
+    def comma(book_right: bool) -> Suspect:
+        return _suspect("zei,", "zei.", "zei.", 0.9)
+
+    commas = [comma(False) for _ in range(6)]
+    quotes = [_suspect("zei", "zei’", "zei’", 0.9) for _ in range(6)]
+    right = [[True, False]] * 6 + [[False, True]] * 6
+    books = ["a", "b", "c"] * 4
+    pairs = trust.pairs_table(commas + quotes, right, books)
+    judges = ["vision", "text"]
+    # Where it picked the stop, the stop was never the print: 1/8 smoothed; for quotes 7/8.
+    stop = trust.records(commas[0], 1, judges, 2, pairs)
+    quote = trust.records(quotes[0], 1, judges, 2, pairs)
+    assert stop[0] == pytest.approx(1 / 8) and quote[0] == pytest.approx(7 / 8)
+    # The comma it passed over was the print each time.
+    assert trust.records(commas[0], 0, judges, 2, pairs)[0] == pytest.approx(7 / 8)
+    # A change no training book shows falls back to its family's record, then to even.
+    dash = _suspect("zei.", "zei,", "zei,", 0.9)
+    assert trust.records(dash, 1, judges, 2, pairs)[:2] == [pytest.approx(1 / 8), 0.0]
+    assert trust.records(_suspect("ik", "ík", "ík", 0.9), 1, judges, 2, pairs)[0] == 0.5
+    assert trust.records(commas[0], 1, ["vision", ""], 2, pairs)[3:] == [0.5, 0.0, 0.5]
