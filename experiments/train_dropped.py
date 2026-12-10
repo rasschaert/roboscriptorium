@@ -9,6 +9,7 @@
 """
 
 import json
+from types import SimpleNamespace
 import sys
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 
 from roboscriptorium import bench, dropped
 from roboscriptorium.book import Book
+from roboscriptorium.layout import Region
 from roboscriptorium.lexicon import Lexicon
 
 DATA = Path("work/probes/dropped-lines")
@@ -32,10 +34,17 @@ def lexicon(book: str) -> Lexicon:
     return _lexicons[code]
 
 
-def features(row: dict, lex: Lexicon) -> list[float]:
+def regions(book: str) -> dict[int, list[Region]]:
+    """The spotter's regions per page, as the book's build cached them."""
+    held = json.loads((Path("work") / book / "stages" / "layout.json").read_text())
+    return {int(n): [Region(**r) for r in rs] for n, rs in held.get("pages", {}).items()}
+
+
+def features(row: dict, lex: Lexicon, marked: dict[int, list[Region]]) -> list[float]:
+    line = SimpleNamespace(**{k: row[k] for k in ("x0", "y0", "x1", "y1")})
     return dropped.features(
         row["reading"], row["layer"], row["p_body"], row["line"], row["lines"],
-        row["x0"], row["x1"], row["width"], lex.knows,
+        row["x0"], row["x1"], row["width"], lex.knows, dropped.place(line, marked.get(row["page"])),
     )  # fmt: skip
 
 
@@ -48,8 +57,8 @@ def main() -> None:
     for f in sorted(DATA.glob("*.json")):
         rows = json.loads(f.read_text())
         if rows:
-            lex = lexicon(f.stem)
-            books[f.stem] = (np.array([features(r, lex) for r in rows]), np.array([r["label"] for r in rows]), rows)
+            lex, marked = lexicon(f.stem), regions(f.stem)
+            books[f.stem] = (np.array([features(r, lex, marked) for r in rows]), np.array([r["label"] for r in rows]), rows)
     tuning = [b for b in books if b in TUNING]
     print(f"books {len(books)} (tuning {len(tuning)}); rows {sum(len(v[1]) for v in books.values())}, "
           f"in the print {sum(int(v[1].sum()) for v in books.values())}")

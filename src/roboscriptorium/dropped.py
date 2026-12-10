@@ -27,7 +27,7 @@ QUOTES = "\"'‘’“”„«»"
 FEATURES = (
     "letters", "words", "known", "quotes", "starts_like_text", "ends_like_text", "fence",
     "number", "layer_letters", "layer_similarity", "p_body", "first", "last", "position",
-    "left", "right",
+    "left", "right", "in_figure", "in_text",
 )  # fmt: skip
 # How sure the decision must be that a line is print before it is brought back.
 KEEP_AT = 0.5
@@ -41,11 +41,11 @@ class Keeper:
 
 def features(
     reading: str, layer: str, p_body: float, line: int, lines: int, x0: float, x1: float,
-    width: float, knows,
+    width: float, knows, place: tuple[float, float] = (0.0, 0.0),
 ) -> list[float]:  # fmt: skip
     """A dropped line as the decision sees it: glm-ocr's `reading`, the first reader's `layer`
-    text, the trees' p(body), its place on the page; `knows` says whether the book's word
-    list holds a word."""
+    text, the trees' p(body), its place on the page and in the spotter's regions (`place`);
+    `knows` says whether the book's word list holds a word."""
     reading, layer = reading.strip(), layer.strip()
     words = re.findall(r"[^\W\d_]+", reading)
     return [
@@ -65,7 +65,24 @@ def features(
         line / max(1, lines - 1),
         x0 / width if width else 0.0,
         x1 / width if width else 0.0,
+        *place,
     ]
+
+
+def place(line, regions) -> tuple[float, float]:
+    """Whether the middle of a line stands in a figure the spotter marked (a screenshot's or a
+    drawing's words, which the book's text doesn't carry), and in a block of plain text."""
+    cx, cy = (line.x0 + line.x1) / 2, (line.y0 + line.y1) / 2
+
+    def inside(label: str) -> float:
+        return float(
+            any(
+                r.label == label and not r.turned and r.x0 <= cx <= r.x1 and r.y0 <= cy <= r.y1
+                for r in regions or ()
+            )
+        )
+
+    return inside("figure"), inside("plain text")
 
 
 def candidates(pages: list[PageText], roles: dict[SourceRef, LineRole]) -> set[SourceRef]:
@@ -87,6 +104,7 @@ def rescue(
     readings: dict[SourceRef, str],
     keeper: Keeper,
     knows,
+    regions: dict | None = None,
 ) -> tuple[list[PageText], dict[SourceRef, LineRole]]:
     """New pages and roles with each dropped line the decision calls print made body, its text
     the reading's. Lines keep their positions, so every role stays keyed where it was."""
@@ -109,6 +127,7 @@ def rescue(
                 line.x1,
                 page.width,
                 knows,
+                place(line, (regions or {}).get(ref.page)),
             )  # fmt: skip
         )
     p = keeper.model.predict_proba(np.array(rows))[:, 1]

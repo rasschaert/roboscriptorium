@@ -56,3 +56,14 @@ def test_the_features_tell_a_quoted_sentence_from_the_readers_answer_to_noise():
     assert said["quotes"] == 1 and said["known"] == 1 and said["ends_like_text"] == 1
     assert fence["fence"] == 1 and fence["quotes"] == 0
     assert f("75")["number"] == 1 and f("75")["letters"] == 0
+
+
+def test_a_line_in_a_figure_is_told_from_a_line_in_the_text():
+    from roboscriptorium.layout import Region
+
+    line = Line("Felicia Day @feliciaday - Mar 28", 40, 100, 300, 110)
+    shot = Region("figure", 0.9, 30, 80, 320, 300)
+    text = Region("plain text", 0.9, 30, 320, 320, 560)
+    assert dropped.place(line, [shot, text]) == (1.0, 0.0)
+    assert dropped.place(Line("x", 40, 400, 300, 410), [shot, text]) == (0.0, 1.0)
+    assert dropped.place(line, None) == (0.0, 0.0)

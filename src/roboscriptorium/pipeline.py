@@ -231,7 +231,7 @@ def run(
                     book.stages / "dropped-reading.json",
                 )  # fmt: skip
                 body, model_roles = dropped.rescue(
-                    body, model_roles, reread, keeper, known or (lambda w: False)
+                    body, model_roles, reread, keeper, known or (lambda w: False), regions
                 )
         model_roles = chapters.openings(body, model_roles)
         model_roles = chapters.title_lines(body, model_roles, styles)
