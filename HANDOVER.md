@@ -5,9 +5,10 @@ user. Nothing else lives here (AGENTS.md says which file owns what; decisions.md
 result with its numbers, and git history every earlier version of this file). Rewrite it
 at the end of every session.
 
-**Session ended 2026-12-09 around 20:15 at the user's request.** Nothing runs; the queue
-holds the Qwen 4 tuning bench (job 65, stashed). Everything is committed and pushed, branch
-`trust-trees` included.
+**Session of 2026-12-10 in progress.** Edge crops merged. Queue: job 71 fresh baselines on
+main (tuning, then validation; Qwen 4 off), job 72 the deeper arbiter trees' validation bench
+(`work/runs/trust-trees-validation.sh`), job 73 Qwen 4's tuning bench (about 37 h cold).
+Job 65 removed (re-queued as 73).
 
 ## Where things stand (2026-12-09)
 
