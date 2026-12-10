@@ -43,6 +43,15 @@ last on 2026-11-24, so next by 2026-12-01).
   user's word, ahead of it): queued last, 203,438 lines for Qwen 4 (about 37 hours cold,
   resumable); then bench-diff against `work/probes/baselines-latest/tuning.txt` by its rescues
   first. Agent.
+- [ ] **Qwen 4 as the arbiter's own reader** (the user, 2026-12-10: "perhaps even with the
+  arbiter identifying in which specific cases qwen is weak, it could become a solvable
+  problem"): today its versions reach the arbiter as offers, with no column saying which
+  reader made them, so a version wrong the same way all through a book (the stop inside
+  the closing quote) splits the judges and gets asked. Give it a column like the line
+  readers' (`trust.READINGS`), rebuild the trust data with its readings (job 73 reads every
+  tuning book), retrain, and bench against the fresh baseline and against Qwen 4 as an
+  offer. Count Pieter Daens' 314 quote places by the judges' vote first (no model). Agent,
+  after job 73.
 - [ ] **The learned models retrained with the four new tuning books** (Heldere hemel, Vele
       hemels, The Illustrated Man twice; `bench.NOT_YET_LEARNED`): their trust data built,
       the arbiter, line-role and italic trees and hyphen decision trained, then
