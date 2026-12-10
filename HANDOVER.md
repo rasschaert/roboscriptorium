@@ -5,13 +5,27 @@ user. Nothing else lives here (AGENTS.md says which file owns what; decisions.md
 result with its numbers, and git history every earlier version of this file). Rewrite it
 at the end of every session.
 
-**Session of 2026-12-10 in progress.** Edge crops merged. Queue: job 71 fresh baselines on
-main (tuning, then validation; Qwen 4 off), job 72 the deeper arbiter trees' validation bench
-(`work/runs/trust-trees-validation.sh`), job 75 the render judge's quote-order fix on tuning
-(branch `render-quote-order`, `work/runs/render-quote-order-tuning.sh`, no model). Qwen 4's
-tuning bench is held until job 75 is read: if the fix is taken, merge it, re-score the tuning
-baseline warm (`work/runs/rescore-tuning-baseline.sh`), then queue
-`experiments/queue.sh add gpu bench-qwen4-tuning -- zsh work/runs/bench-qwen4-tuning.sh`.
+**Session of 2026-12-10 in progress.** Edge crops and the deeper arbiter trees merged
+(trees: tuning and validation read, decisions.md). Queue:
+- job 78 (gpu, no model): the three render fixes on tuning from `../robo-render-band` (line
+  band, ellipsis as stops, quote-order tuck), against the shallow-tree baseline
+  `tuning-20261210T062048`. Read by bench-diff, rescues first; if taken: its validation
+  bench, then merge `render-band` (it holds `render-quote-order` too).
+- job 81 (gpu, after 78): the deeper trees' models into production
+  (`work/runs/promote-deep-trees.sh`; shallow ones kept in
+  `work/models/ocr-trust-backup-20261210/`), then fresh baselines (`work/runs/baselines.sh`).
+  Qwen 4's tuning bench (`work/runs/bench-qwen4-tuning.sh`) waits for those baselines.
+- jobs 79, 80, 82 (cpu, no model): held-out scoring of the arbiter learning the judges'
+  blind spots, each part alone against the deeper trees (control, arm in job 79): part 1
+  judges' track records by kind (`judge-records`), part 3 the book's own word counts
+  (`book-words`), part 2 the render judge's measures as numbers (`render-measures`, job 82
+  draws them first). Compare silent errors at 0/¼/½/1 question a page; a gain goes to a
+  tuning bench (needs its trust data rebuilt, and for parts 2 and 3 the pipeline to fill
+  the new fields).
+- Blind-spot report after every trust-data rebuild: `experiments/blind_spots.py`
+  (`work/probes/blind-spots/`). Open from it: small-capital acronyms the e-books spell in
+  lower case; clef and d3 dropping printed accents; golden-text deviations on Dolittle and
+  The Nature of a Crime.
 
 ## Where things stand (2026-12-09)
 
