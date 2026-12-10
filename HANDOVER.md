@@ -138,9 +138,10 @@ order:
 
 ## Waits on the user
 
-- Pieter Daens' rebuild without Qwen 4 (thread 1): parked until the user says to run it; the
-  review follows it. Best after the render bench (job 78) and the arbiter tests, which change
-  its quote questions.
+- Pieter Daens' review: the rebuild without Qwen 4, with the deeper trees, runs (job 90, the
+  user's word 2026-12-10, `work/runs/pieter-daens-noqwen4.sh`); its questions are sampled at
+  its end. If the render fixes (job 78) are taken, a warm rebuild with them comes before the
+  user reviews: they change this book's stop-and-quote questions.
 - Golden pairs: none needed. If one comes up, a second poor scan with its publisher's
   e-book would let poor scans validate too (none does yet).
 - Disk housekeeping (checklist, **user**: disk).
