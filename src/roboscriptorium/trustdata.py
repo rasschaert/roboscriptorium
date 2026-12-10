@@ -63,6 +63,9 @@ SPECS = {
 }
 # ROBO_TRUST_DATA keeps an ablation's data apart (another reader set, say).
 OUT = Path(os.environ.get("ROBO_TRUST_DATA", "work/probes/ocr-trust"))
+# The render judge's raw measures at each labelled place, where kept apart from the data
+# (`experiments/render_measures.py`).
+MEASURES = Path(os.environ.get("ROBO_RENDER_MEASURES", "work/probes/render-measures"))
 
 
 def answered(book: Book, suspects: list) -> dict[tuple, str]:
@@ -116,6 +119,7 @@ def suspect(row: dict) -> ocrcheck.Suspect:
     d = dict(row["suspect"])
     d["others"], d["box"], d["known"] = tuple(d["others"]), tuple(d["box"]), tuple(d["known"])
     d["support"] = {k: tuple(v) for k, v in d["support"].items()}
+    d["fits"], d["zones"] = tuple(d.get("fits", ())), tuple(d.get("zones", ()))
     return ocrcheck.Suspect(**d)
 
 
@@ -162,7 +166,10 @@ def rows_of(name: str, settings: Settings) -> list[dict]:
     it, and its book."""
     keep = judges(settings)
     rows = [r for r in load(name) if r["settled"]]
+    drawn = load_json(MEASURES / f"{name}.json") or {}
     for r in rows:
+        if m := drawn.get("{page}|{line}|{start}".format(**r["suspect"])):
+            r["suspect"]["fits"], r["suspect"]["zones"] = m["fits"], m["zone"]
         s = suspect(r)
         r["s"] = replace(
             s,

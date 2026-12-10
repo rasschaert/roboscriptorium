@@ -107,6 +107,11 @@ class Suspect:
     # The judges' models by role: the vision judge, the text judge, then the second
     # vision judge where one was asked. Empty in suspects saved before it was recorded.
     judges: tuple[str, ...] = ()
+    # The render judge's raw measures per version: its whole-word fit, and its
+    # difference-zone score against its likeliest rival (None where the drawings don't
+    # differ). Empty where it wasn't asked or they weren't kept.
+    fits: tuple[float, ...] = ()
+    zones: tuple[float | None, ...] = ()
 
     @property
     def judged_by(self) -> list[str]:
