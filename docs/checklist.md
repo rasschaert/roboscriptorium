@@ -49,7 +49,7 @@ last on 2026-11-24, so next by 2026-12-01).
       `NOT_YET_LEARNED` emptied and benched against the control. Hours of CPU, one book at a
       time where models are asked
 
-- [ ] **Edge crops meeting the lost-line reader** (branch `edge-crops`): where the text layer
+- [ ] **Edge crops meeting the lost-line reader** (`readers.grown_to_ink`, merged 2026-12-10): where the text layer
       lost a page's last lines, `missing` reads them from ink no box covers; with grown boxes
       a line comes out twice or not at all (the Bantam scan's 84 words made, PDF 12, 15, 22,
       70). Make `missing` count coverage on the same grown boxes, then the first-look set

@@ -252,7 +252,10 @@ inside another, the Turkish ı), but it also sets a book's quotes the English wa
 for the print's "Rijn’."), so often that its offers doubled a book's questions.
 
 A crop reaches one em past each end of the line and a few points above and below
-it. It stops at the next line's box, so a reader never sees part of another line.
+it. It stops at the next line's box, so a reader never sees part of another line. Where
+the text layer's OCR missed a line's first or last letters (a box that starts at "d them"
+on a line that prints "hind them"), the box first grows sideways to the ink it cuts
+through, so the crop shows the whole line.
 
 Two more readers are built but not yet on: glm-ocr and qwen3.8 reading the whole page,
 each reading split back into the page's lines. Seeing the page, they catch what a

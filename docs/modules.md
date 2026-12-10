@@ -326,7 +326,8 @@ in [how-it-works.md](how-it-works.md). Keep this file true when a module changes
   `stages/missing-lines.json`. Review answers find their lines again by text
   when lines are added above them.
 - `readers.py`: the readings of a page's lines besides the text layer: each line's crop
-  (`line_boxes`, `crop_span`), read by glm-ocr (`read_line`), the read model told the
+  (`line_boxes`, `crop_span`; `grown_to_ink` widens a box to ink the layer cut off at a
+  line's ends), read by glm-ocr (`read_line`), the read model told the
   book's style (`transcribe`) and tesseract (`tesseract_readings`), each cached per book
   keyed on a line's page, text and box (`line_key`); a region without lines (a line the
   layer lacks) read as one line (`region_readings`, `stages/question-readings.json`);

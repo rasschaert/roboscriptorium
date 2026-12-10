@@ -410,6 +410,24 @@ book.toml's `descent`. A crop the neighbours cut short is keyed apart, so only t
 places are asked again. The readers' crops already stop at a neighbour's box, but not at
 its descent; moving them would read most lines of every book again.
 
+## Crops that grow to the ink the layer cut off
+
+Where a scan's own OCR missed a line's first or last letters at the page's edge, its line
+box starts or ends short of the print ("d them" for "hind them" on the Bantam scan's p.
+15), and every crop made from it hides those letters from the readers and the judges:
+the build read "beind". `readers.grown_to_ink` grows each box sideways along the middle
+of its line's height, across gaps up to half a line's height, to the ink it cuts through;
+only ink more than 0.9 of a line past the box counts (the crop reaches that far already,
+and moving every box a pixel would re-key every cached reading). A box with another piece
+of its printed line beside it doesn't grow across it, and two boxes tangled across each
+other grow on neither side: growing them read a line twice (Vanille's PDF 63). It grows
+316 of 5,301 boxes on the Bantam scan, 4 of 3,692 on Harper Perennial, none on most clean
+scans. Benched (decisions.md, 2026-11-25): the first-look set fixed 152 wrong words (115
+silent) and made 79 (43 silent), nearly all on the Bantam scan where the layer also lost
+a page's last lines and the lost-line reader (`missing`) meets the grown boxes
+(checklist); tuning fixed 24 (closing quotes after an ellipsis at a line's end, "afwa" →
+"afwachten tot") and made 2, none silent; validation no change.
+
 ## Render and compare
 
 **A judge that knows no language** (`rendercheck.py`, the user's idea, 2026-11-11; the
