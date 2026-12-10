@@ -11,17 +11,23 @@ at the end of every session.
   band, ellipsis as stops, quote-order tuck), against the shallow-tree baseline
   `tuning-20261210T062048`. Read by bench-diff, rescues first; if taken: its validation
   bench, then merge `render-band` (it holds `render-quote-order` too).
-- job 81 (gpu, after 78): the deeper trees' models into production
+- job 88 (gpu, after 87): the deeper trees' models into production
   (`work/runs/promote-deep-trees.sh`; shallow ones kept in
   `work/models/ocr-trust-backup-20261210/`), then fresh baselines (`work/runs/baselines.sh`).
   Qwen 4's tuning bench (`work/runs/bench-qwen4-tuning.sh`) waits for those baselines.
-- jobs 79, 80, 82 (cpu, no model): held-out scoring of the arbiter learning the judges'
+- jobs 79, 82, 83 (cpu, no model; 82 and 83 after job 78): held-out scoring of the arbiter learning the judges'
   blind spots, each part alone against the deeper trees (control, arm in job 79): part 1
   judges' track records by kind (`judge-records`), part 3 the book's own word counts
-  (`book-words`), part 2 the render judge's measures as numbers (`render-measures`, job 82
+  (`book-words`), part 2 the render judge's measures as numbers (`render-measures`, job 83
   draws them first). Compare silent errors at 0/¼/½/1 question a page; a gain goes to a
   tuning bench (needs its trust data rebuilt, and for parts 2 and 3 the pipeline to fill
   the new fields).
+- jobs 86, 87 (gpu, glm-ocr; 87 after 78): the lines the line-role trees drop, read again by
+  glm-ocr and labelled against the reference (`experiments/dropped_lines.py`,
+  `work/probes/dropped-lines/`), for a learned decision that brings a real line back.
+- job 89 (cpu, after 87, no model): the line-role trees' lines for the four new tuning books
+  and held-out scores. The Bantam scan's trees drop 141 short dialogue lines with a junk tail
+  (decisions.md); next, train with them, and try the readers' reading as a feature.
 - Blind-spot report after every trust-data rebuild: `experiments/blind_spots.py`
   (`work/probes/blind-spots/`). Open from it: small-capital acronyms the e-books spell in
   lower case; clef and d3 dropping printed accents; golden-text deviations on Dolittle and
