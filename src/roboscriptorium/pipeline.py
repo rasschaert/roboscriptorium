@@ -395,6 +395,7 @@ def run(
                 line_descent(book, whole) if settings.crop_descent else None,
                 tuple(marks), settings.judge_lines,
             )  # fmt: skip
+            suspects = trust.counted(suspects, trust.book_words(body, suspects))
             decider = "fixed rule"
             if settings.ocr_trust:
                 path = Path(settings.ocr_trust_model)

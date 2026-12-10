@@ -12,6 +12,7 @@ import json
 import os
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 from roboscriptorium import bench, corrections, errata, ocrcheck, pipeline, trust
 from roboscriptorium.book import Book
@@ -157,11 +158,27 @@ def weighed(settings: Settings) -> tuple[str, ...]:
     return trust.READINGS + (trust.PAGE_READINGS if settings.page_readers else ())
 
 
+def _pages(name: str) -> list[SimpleNamespace]:
+    """A book's text layer as cached: pages with `number` and `lines` of `text`."""
+    cached = json.loads((Path("work") / name / "stages" / "text-layer.json").read_text())
+    return [
+        SimpleNamespace(number=p["number"], lines=[SimpleNamespace(**ln) for ln in p["lines"]])
+        for p in cached["pages"]
+    ]
+
+
 def rows_of(name: str, settings: Settings) -> list[dict]:
     """A book's settled rows, each with its suspect (`s`) as these settings' judges saw
     it, and its book."""
     keep = judges(settings)
-    rows = [r for r in load(name) if r["settled"]]
+    every = load(name)
+    if any(not r["suspect"].get("seen") for r in every):
+        # Data saved before suspects carried the book's word counts: count them now.
+        found = [suspect(r) for r in every]
+        counted = trust.counted(found, trust.book_words(_pages(name), found))
+        for r, s in zip(every, counted, strict=True):
+            r["suspect"]["seen"] = list(s.seen)
+    rows = [r for r in every if r["settled"]]
     for r in rows:
         s = suspect(r)
         r["s"] = replace(

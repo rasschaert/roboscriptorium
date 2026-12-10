@@ -285,3 +285,24 @@ def test_only_a_suspect_with_an_offered_version_takes_the_offer_arbiters_decisio
         speck = replace(_suspect(ours, speckless, speckless, 0.9), support={"glm": (False, False)})
         assert trust.offered(speck), ours
     assert [s.choice for s in trust.merge_offers(base, other)] == ["ours", "other"]
+
+
+def test_the_books_settled_text_counts_each_version_outside_the_doubted_lines():
+    from types import SimpleNamespace as NS
+
+    def page(number, *texts):
+        return NS(number=number, lines=[NS(text=t) for t in texts])
+
+    doubt = replace(_suspect("vijfjaar", "vijf jaar", "vijf jaar", 0.9), original="na vijfjaar")
+    pages = [page(3, "na vijfjaar", "vijf jaar later"), page(4, "nog vijf jaar", "vijfjaar")]
+    words = trust.book_words(pages, [doubt])
+    # The doubted line is left out; the same text on another page is counted.
+    assert words["vijfjaar"] == 1 and words["vijf"] == 2 and words["na"] == 0
+    (s,) = trust.counted([doubt], words)
+    assert s.seen == (1, 2) and doubt.seen == ()
+    f1, f0 = trust.features(s, 1), trust.features(s, 0)
+    assert len(f1) == trust.FEATURES
+    # Uncounted suspects read as even.
+    assert trust._seen(doubt, 1) == [0.0, 0.0, 0.5]
+    assert trust._seen(s, 1)[2] == pytest.approx(2.5 / 4) and trust._seen(s, 0)[2] < 0.5
+    assert f1 != f0

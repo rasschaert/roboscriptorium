@@ -15,7 +15,7 @@ import hashlib
 import math
 import pickle
 import unicodedata
-from collections import defaultdict
+from collections import Counter, defaultdict
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
@@ -27,7 +27,7 @@ from roboscriptorium.files import write_atomic
 from roboscriptorium.ocrcheck import Suspect, _typographic
 from roboscriptorium.reflow import _SPACE_BEFORE_PUNCTUATION
 
-MODEL_VERSION = 6
+MODEL_VERSION = 7
 # A substitution's prior counts only when the training books that show it number this
 # many: one book's reference conventions must not teach every other book.
 MIN_BOOKS = 2
@@ -53,7 +53,7 @@ SEATS = 3
 def width(readings: tuple[str, ...] = READINGS, seats: int = SEATS) -> int:
     """The length of `features` over these readings and judge seats; a saved model of
     another width can't score them."""
-    return 23 + len(readings) + 3 * (seats - SEATS)
+    return 26 + len(readings) + 3 * (seats - SEATS)
 
 
 FEATURES = width()
@@ -356,6 +356,7 @@ def features(
         float(_plain(v) == _plain(ours) and v != ours),
         float(v.lower() == ours.lower() and v != ours),
         float(len(v) - len(ours)),
+        *_seen(s, k),
     ]
     picks = []
     judges = s.judged_by[:seats]
@@ -367,6 +368,41 @@ def features(
     # Whether the vision and the text judge both pick it.
     f.append(float(all(picks[:2])))
     return f + prior(s, k, pairs or {})
+
+
+def _seen(s: Suspect, k: int) -> list[float]:
+    """How the book's own settled text weighs version k: log(1 + its count), log(1 + its
+    likeliest rival's), and its share of the two (0.5 when neither is seen or uncounted).
+    A frequency picks the print for capitals, spaces and letters, not where an accent or a
+    mark makes another word ("een"/"één"): the trees read it beside the kind of change."""
+    if not s.seen:
+        return [0.0, 0.0, 0.5]
+    own = s.seen[k]
+    rival = max((c for i, c in enumerate(s.seen) if i != k), default=0)
+    return [math.log1p(own), math.log1p(rival), (own + 0.5) / (own + rival + 1)]
+
+
+def book_words(pages: list, suspects: list[Suspect]) -> Counter:
+    """The words of a book's pages (each with `number` and `lines` of `text`) outside the
+    lines a suspect sits in, known by page and text so that lines added or dropped since
+    the check can't shift them: the text every reader agreed on."""
+    doubted = {(s.page, s.original) for s in suspects}
+    return Counter(
+        w
+        for page in pages
+        for line in page.lines
+        if (page.number, line.text) not in doubted
+        for w in line.text.split()
+    )
+
+
+def counted(suspects: list[Suspect], words: Counter) -> list[Suspect]:
+    """The suspects, each version counted in `words` (a phrase: its rarest word)."""
+
+    def count(v: str) -> int:
+        return min((words[w] for w in v.split()), default=0)
+
+    return [replace(s, seen=tuple(count(v) for v in (s.ours, *s.others))) for s in suspects]
 
 
 def probabilities(trust: Trust, s: Suspect) -> np.ndarray:

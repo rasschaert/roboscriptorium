@@ -107,6 +107,9 @@ class Suspect:
     # The judges' models by role: the vision judge, the text judge, then the second
     # vision judge where one was asked. Empty in suspects saved before it was recorded.
     judges: tuple[str, ...] = ()
+    # Per version, how often the book prints it as a word in lines no reader doubted
+    # (`book_words`); empty in suspects saved before it was counted.
+    seen: tuple[int, ...] = ()
 
     @property
     def judged_by(self) -> list[str]:
