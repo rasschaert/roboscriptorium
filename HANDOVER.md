@@ -7,8 +7,11 @@ at the end of every session.
 
 **Session of 2026-12-10 in progress.** Edge crops merged. Queue: job 71 fresh baselines on
 main (tuning, then validation; Qwen 4 off), job 72 the deeper arbiter trees' validation bench
-(`work/runs/trust-trees-validation.sh`), job 73 Qwen 4's tuning bench (about 37 h cold).
-Job 65 removed (re-queued as 73).
+(`work/runs/trust-trees-validation.sh`), job 75 the render judge's quote-order fix on tuning
+(branch `render-quote-order`, `work/runs/render-quote-order-tuning.sh`, no model). Qwen 4's
+tuning bench is held until job 75 is read: if the fix is taken, merge it, re-score the tuning
+baseline warm (`work/runs/rescore-tuning-baseline.sh`), then queue
+`experiments/queue.sh add gpu bench-qwen4-tuning -- zsh work/runs/bench-qwen4-tuning.sh`.
 
 ## Where things stand (2026-12-09)
 
