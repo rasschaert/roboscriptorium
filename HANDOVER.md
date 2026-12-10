@@ -142,6 +142,9 @@ order:
   user's word 2026-12-10, `work/runs/pieter-daens-noqwen4.sh`); its questions are sampled at
   its end. If the render fixes (job 78) are taken, a warm rebuild with them comes before the
   user reviews: they change this book's stop-and-quote questions.
+  Built 15:08 with 338 questions; read: 31 are a plain "i" offered an acute by the typeface's
+  dot (branch `accent-book-cut`, bench job 93, decisions.md). The review waits for that
+  bench and the render bench: both remove questions from it.
 - Golden pairs: none needed. If one comes up, a second poor scan with its publisher's
   e-book would let poor scans validate too (none does yet).
 - Disk housekeeping (checklist, **user**: disk).
