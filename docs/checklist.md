@@ -34,11 +34,15 @@ last on 2026-11-24, so next by 2026-12-01).
 
 ## In flight
 
-- [ ] **Arbiter trees uncapped (`max_depth=4, max_iter=300, l2=5.0, max_features=0.8`)** (branch
-  `trust-trees`, worktree `../robo-trust-trees`, job 68, `work/runs/trust-trees.sh`): trains
-  `ocr-trust-deep.pkl` and `ocr-trust-offers-deep.pkl` on CPU (about 4–6 hours, resumable), then
-  warm `bench tuning` against `work/probes/baselines-latest/tuning.txt` (`ROBO_EXTRA_READERS=`).
-  If tuning gains, run `bench validation`, then merge and promote the models. Agent.
+- [ ] **The arbiter learns the judges' blind spots** (the user, 2026-12-10: "a smart way that
+  deals with these types of problem automatically"), each part on its own branch, held-out
+  scoring against the deeper trees first (jobs 79, 80, 82, no model): each judge's track
+  record by kind of change (`judge-records`), the book's own word counts (`book-words`), the
+  render judge's fits and difference-zone scores as numbers (`render-measures`). A part that
+  gains: its trust data rebuilt (parts 2 and 3 filled by the pipeline first), retrained,
+  tuning bench. Agent.
+- [ ] **The deeper trees' models into production, then fresh baselines** (taken 2026-12-10;
+  job 81 after the render bench). Agent.
 - [ ] **Qwen 4 as an extra reader: the full tuning bench** (on by default since 2026-12-08, the
   user's word, ahead of it): queued last, 203,438 lines for Qwen 4 (about 37 hours cold,
   resumable); then bench-diff against `work/probes/baselines-latest/tuning.txt` by its rescues
@@ -1027,6 +1031,8 @@ settled it. The numbers behind them are in [decisions.md](decisions.md) on the d
 
 ## Trust data, the judges and the arbiter
 
+- [x] 2026-12-10 Deeper arbiter trees (`max_depth=4, max_iter=300, l2=5, max_features=0.8`): tuning silent 885 → 860, validation 0.34 → 0.33 after review, no veto; taken
+- [x] 2026-12-10 The judges' blind spots reported after every trust-data rebuild (`experiments/blind_spots.py`)
 - [x] ~~2026-11-23 De vergelding's own arbiter~~: the 26-book arbiters, benched against production: +144 questions, silent level, De vergelding no better; not taken (decisions.md)
 - [x] ~~The arbiter asks where every judge and the layer agree~~ (2026-11-14, measured, no
       change: `experiments/probe_unanimous.py`): where all four vision judges agree they
