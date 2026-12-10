@@ -130,9 +130,8 @@ order:
 6. **The user's other books**, each rebuilt overnight, never during the user's day; with
    Qwen 4 on, a cold build costs about 0.5 s a line more (Pieter Daens' 24,322 lines took
    about 4 h 15 min of Qwen 4 reading). Those built before 2026-11-19 also pay a one-time
-   first pass of the accent and speck offers: Hoe wij verdwijnen (waits on the user's
-   read-through), Ex-minnaar, Andere levens (seven candidate misprints wait on the user),
-   De kus in de nacht. Een Russische roman is on hold for three photographed pages.
+   first pass of the accent and speck offers: Hoe wij verdwijnen, Ex-minnaar, Andere levens,
+   De kus in de nacht (the user's spot-check and the misprints are done, checklist). Een Russische roman is on hold for three photographed pages.
 7. **The learned models retrained with the four new tuning books** (`bench.NOT_YET_LEARNED`;
    checklist): until then the bench scores them with the full models.
 8. **Heldere hemel's headings**: the build finds 2 of 8 (checklist).
@@ -140,7 +139,8 @@ order:
 ## Waits on the user
 
 - Pieter Daens' rebuild without Qwen 4 (thread 1): parked until the user says to run it; the
-  review follows it.
+  review follows it. Best after the render bench (job 78) and the arbiter tests, which change
+  its quote questions.
 - Golden pairs: none needed. If one comes up, a second poor scan with its publisher's
   e-book would let poor scans validate too (none does yet).
 - Disk housekeeping (checklist, **user**: disk).
