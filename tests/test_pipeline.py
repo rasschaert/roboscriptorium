@@ -1180,3 +1180,57 @@ def test_a_page_that_may_open_a_new_scene_is_asked_and_its_answer_sets_the_break
     assert [p.text.split()[:2] for p in opened] == [["Morning", "came"]]
     # The answered line is asked still, so the reviewer sees the answer.
     assert list(rebuilt.scene_lines) == [SourceRef(2, 0)]
+
+
+class _Quoted:
+    """A dropped-line decision that calls a reading print where it holds a quote mark."""
+
+    def predict_proba(self, X):
+        from roboscriptorium import dropped
+
+        p = np.where(X[:, dropped.FEATURES.index("quotes")] > 0, 0.9, 0.1)
+        return np.column_stack([1 - p, p])
+
+
+class _DropsLine3:
+    """Line-role trees that call the fourth line print noise and the rest body."""
+
+    classes_ = np.array(["body", "heading", "other"])
+
+    def __init__(self):
+        self.calls = 0
+
+    def predict_proba(self, X):
+        out = np.tile([0.9, 0.05, 0.05], (len(X), 1))
+        out[3] = [0.01, 0.01, 0.98]
+        return out
+
+
+def test_the_pipeline_reads_a_dropped_line_again_and_brings_it_back(tmp_path, monkeypatch):
+    from roboscriptorium import dropped, sorter
+
+    _everything_is_body(monkeypatch)
+    _no_layout(monkeypatch)
+    trees = tmp_path / "line-roles.pkl"
+    sorter.save(sorter.Sorter(_DropsLine3()), trees)
+    keeper = tmp_path / "dropped.pkl"
+    dropped.save(dropped.Keeper(_Quoted()), keeper)
+    monkeypatch.setenv("ROBO_SORTER", "1")
+    monkeypatch.setenv("ROBO_SORTER_MODEL", str(trees))
+    monkeypatch.setenv("ROBO_SORTER_SECOND", "")
+    asked = []
+
+    def read(pdf, pages, refs, model, url, cache, *a, **k):
+        asked.append(set(refs))
+        return {ref: '"Line 3 of the story," he said.' for ref in refs}
+
+    monkeypatch.setattr(pipeline.readers, "line_readings", read)
+    book = _book(tmp_path)
+    without = pipeline.run(book, check_ocr=False)
+    assert without.model_roles[SourceRef(1, 3)].role == "artifact" and not asked
+    monkeypatch.setenv("ROBO_DROPPED_MODEL", str(keeper))
+    stages = pipeline.run(book, check_ocr=False)
+    assert asked and SourceRef(1, 3) in asked[0]
+    assert stages.model_roles[SourceRef(1, 3)].role == "body"
+    assert stages.pages[0].lines[3].text == '"Line 3 of the story," he said.'
+    assert stages.pages[0].lines[2].text == LINES[2]

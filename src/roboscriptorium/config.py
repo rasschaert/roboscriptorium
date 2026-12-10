@@ -124,6 +124,9 @@ class Settings:
     # A second set of line-role trees; the judge, shown the page, settles the lines the
     # two sets call differently (`sorter.Referee`; `ROBO_SORTER_SECOND=` turns it off).
     sorter_second: str = "work/models/line-roles-second.pkl"
+    # A line the trees drop, read again by `ocr_model` and brought back where the decision
+    # in this file calls its reading print (`dropped.py`; "" leaves dropped lines dropped).
+    dropped_model: str = ""
     # Italic words decided by trees over each word's slant and its neighbours'
     # (`italics.Trees`, trained on the golden pairs' words) instead of the cuts in
     # `italics._italic` (`ROBO_ITALIC_TREES=0`).
@@ -242,6 +245,7 @@ class Settings:
             sorter=_flag("ROBO_SORTER", defaults.sorter),
             sorter_model=os.environ.get("ROBO_SORTER_MODEL", defaults.sorter_model),
             sorter_second=os.environ.get("ROBO_SORTER_SECOND", defaults.sorter_second),
+            dropped_model=os.environ.get("ROBO_DROPPED_MODEL", defaults.dropped_model),
             italic_trees=_flag("ROBO_ITALIC_TREES", defaults.italic_trees),
             italic_model=os.environ.get("ROBO_ITALIC_MODEL", defaults.italic_model),
             italic_second=os.environ.get("ROBO_ITALIC_SECOND", defaults.italic_second),

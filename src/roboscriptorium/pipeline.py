@@ -17,6 +17,7 @@ from roboscriptorium import (
     chapters,
     contextjudge,
     corrections,
+    dropped,
     epigraphs,
     errata,
     faint,
@@ -223,6 +224,15 @@ def run(
             model_roles = sorter.apply(
                 trees, body, model_roles, styles, regions, said, second, referee
             )
+            if settings.dropped_model and (keeper := dropped.load(Path(settings.dropped_model))):
+                refs = dropped.candidates(body, model_roles)
+                reread = readers.line_readings(
+                    book.source, body, refs, settings.ocr_model, settings.ollama_url,
+                    book.stages / "dropped-reading.json",
+                )  # fmt: skip
+                body, model_roles = dropped.rescue(
+                    body, model_roles, reread, keeper, known or (lambda w: False)
+                )
         model_roles = chapters.openings(body, model_roles)
         model_roles = chapters.title_lines(body, model_roles, styles)
         model_roles = chapters.running_text(body, model_roles)
