@@ -15,15 +15,15 @@ at the end of every session.
   Merged into main (9dfbfc6). Job 164 `work/runs/promote-render-measures.sh` (models,
   baselines, Pieter Daens rebuilt and resampled) after the dropped-lines bench; job 165
   Qwen 4's tuning bench after it. The user's review waits for that rebuild.
-- dropped-lines bench WORSE as it stood (decisions.md): relabelled against body text only, the
-  window between two found neighbours their gap ± 8 characters (jobs 169–170, no model,
-  `work/probes/dropped-lines-gap`); job 171 retrains (`work/models/dropped-lines-gap.pkl`) and
-  benches the branch on tuning against the render measures' baseline. Then Qwen 4's tuning bench
-  (`work/runs/bench-qwen4-tuning.sh`, out of the queue until then).
-- job 168: pplx-decider-flash v1.3 first look, crop and text (`work/runs/first-look-pplx13.sh`,
-  its own server `experiments/pplx_server.py` in `~/models/roboscriptorium/pplx-decider-env`).
-  The 27B v1.3 is downloaded (50 GB) but doesn't fit as their package loads it off CUDA
-  (float32, ~108 GB): an 8-bit load only if flash v1.3 beats v1.2 on the shared misses.
+- dropped lines parked (decisions.md, 2026-12-11): held out 21 right against 31 wrong on clean
+  labels; the cause goes to the line-role trees. Job 181: trees retrained with Bantam to page 82
+  and the four new books (`work/models/line-roles-bantam82*.pkl`, nothing in production), then a
+  tuning bench with them (`ROBO_SORTER_MODEL`). Read Bantam's dialogue lines first. Then job 182,
+  Qwen 4's tuning bench, overnight.
+- screened today, none taken (models.md): pplx-decider-flash v1.3 (the 27B v1.3 is downloaded,
+  waits for an Ollama build), lfm3-omni, molmo3 8B, inkling-2-mini again.
+- Pieter Daens: rebuilt with the render-measure arbiters, 307 questions; the user answered 12
+  (`work/pieter-daens/review/regions.jsonl`), "Rebuild book" not yet pressed.
 - job 154 done: the line-role trees' lines for the four new tuning books. With them in
   training, other books' held-out scores fell (Metro 2033 body lines lost 1 → 146, against
   an older run); job 157 (cpu) scores the same code with all, without the four, without
