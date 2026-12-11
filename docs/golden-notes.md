@@ -156,7 +156,7 @@ its reference, is proposed for retirement or a lesser role. Last reviewed 2026-1
 | Stella's kind, the bulk: what the arbiter learns from and where the bench's power comes from | Goede dochter, Vals alarm, Reis om mijn schedel and Het geluid van bananen (Stella's publisher and scan format), De cipier, Het ijzige land, Doodskleed, De tuin van de avondnevel, De eerlijke vinder, Het schaduwhuis; Au pair, De vergelding, Glazuur |
 | Washed-out pages (`faint.py`, their questions) | Afscheid van verspilde tijd (pages), Het heft in eigen hand (lines) |
 | Plates, drawn initials, old typography | The Story of Doctor Dolittle |
-| Busy layout, pictures | You're Never Weird on the Internet |
+| The torture test (the user, 2026-12-11: "it is ridiculously hard to read"): busy layout, text set inside pictures (tweets, a handwritten note, a browser screenshot), bracketed section headings. A failure there is the machine's to fix, never a reason to doubt the pair | You're Never Weird on the Internet |
 | Old-style figures, small capitals | Monterosso mon amour, De vergelding |
 | Footnotes | Het geluid van bananen |
 | Unindented paragraphs (Bruna) | Vuurspel, De stilte van de hel |
