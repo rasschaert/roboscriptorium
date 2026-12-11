@@ -107,6 +107,11 @@ class Suspect:
     # The judges' models by role: the vision judge, the text judge, then the second
     # vision judge where one was asked. Empty in suspects saved before it was recorded.
     judges: tuple[str, ...] = ()
+    # The render judge's raw measures per version: its whole-word fit, and its
+    # difference-zone score against its likeliest rival (None where the drawings don't
+    # differ). Empty where it wasn't asked or they weren't kept.
+    fits: tuple[float, ...] = ()
+    zones: tuple[float | None, ...] = ()
 
     @property
     def judged_by(self) -> list[str]:
@@ -450,7 +455,7 @@ def _check(
                     )
                     asked = ask_only is None or (page.number, k) in ask_only
                     held = (lambda m: m) if asked else _held
-                    (choice, chosen, votes), confidence = _decide(
+                    (choice, chosen, votes), confidence, drawn = _decide(
                         pdf_page, page.number, k, ours, a0, a1, alternatives, box, lang,
                         held(vision), held(reader), cache, around,
                         lexicon.vouches(read_as, continues) if lexicon else None,
@@ -479,6 +484,8 @@ def _check(
                             known,
                             joined,
                             tuple(m.model for m in (vision, reader, *alarms) if m is not None),
+                            tuple(drawn.get("fits", ())),
+                            tuple(drawn.get("zones", ())),
                         )  # fmt: skip
                     )
     return suspects
@@ -906,9 +913,9 @@ def _decide(
     pdf_page, number, k, ours, a0, a1, others, box, lang, vision, reader, cache, around=("", ""),
     vouched: int | None = None, joined: str = "", style: str = "", alarms=(),
     alarm_below: float = 1.0, span: tuple[float, float] | None = None,
-) -> tuple[tuple[str, str | None, dict[str, str]], dict[str, float]]:  # fmt: skip
+) -> tuple[tuple[str, str | None, dict[str, str]], dict[str, float], dict]:  # fmt: skip
     """\"ours\", \"other\" with the chosen version, or \"review\", with each model's pick;
-    and each model's confidence in it.
+    each model's confidence in it; and the render judge's measures, where it drew the place.
 
     The text model also reads the lines `around` this one (before, after), where a
     quote opens or a sentence goes on. Where the versions differ only in a break
@@ -969,6 +976,8 @@ def _decide(
         read = _ask(reader, cache, text_state, text_question)
     pick = lambda value: versions[letters.index(value)] if value in letters else ""  # noqa: E731
     votes = {vision.model: pick(seen["value"])}
+    # The render judge's measures (`rendercheck.measures`), where it drew the place.
+    drawn: dict = {}
     confidence = {vision.model: seen["confidence"]}
     if reader is not None:
         votes[reader.model] = pick(read["value"])
@@ -995,9 +1004,10 @@ def _decide(
         if not _unanswered(alarm, alarmed):
             votes[alarm.model] = pick(alarmed["value"])
             confidence[alarm.model] = alarmed["confidence"]
+            drawn = alarmed.get("measures", drawn)
     if vouched is not None:
         votes["word list"] = versions[vouched]
-    return _choose(versions, letters, seen, read, votes), confidence
+    return _choose(versions, letters, seen, read, votes), confidence, drawn
 
 
 def _choose(versions, letters, seen, read, votes) -> tuple[str, str | None, dict[str, str]]:
@@ -1044,10 +1054,13 @@ def _ask(
     if answer is None and isinstance(client, _Later):
         return {"value": "", "confidence": 0.0}
     if answer is None:
-        a = client.decide(state, questions, image_png=image() if image else None)["reading"]
+        said = client.decide(state, questions, image_png=image() if image else None)
+        a = said["reading"]
         answer = {"value": a.value, "confidence": a.confidence}
         if via := getattr(client, "via", ""):
             answer["via"] = via
+        if "measures" in said:
+            answer["measures"] = said["measures"]
         cache.put(key, answer)
     return answer
 

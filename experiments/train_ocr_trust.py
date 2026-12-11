@@ -222,7 +222,7 @@ for name, rows in books.items():
 print("\ntotals:", dict(totals))
 
 print("\nstability (trees, silent at the rule's questions, one more training book left out):")
-for name, rows in books.items():
+for name, rows in books.items() if os.environ.get("TRUST_STABILITY") else ():
     asked = rule(rows)[1]
     spread = [
         remember(f"{name}|without|{drop}", silent_without, name, drop, rows, asked)

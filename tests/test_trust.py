@@ -285,3 +285,12 @@ def test_only_a_suspect_with_an_offered_version_takes_the_offer_arbiters_decisio
         speck = replace(_suspect(ours, speckless, speckless, 0.9), support={"glm": (False, False)})
         assert trust.offered(speck), ours
     assert [s.choice for s in trust.merge_offers(base, other)] == ["ours", "other"]
+
+
+def test_the_render_judges_measures_reach_the_arbiter_as_numbers():
+    s = replace(_suspect("zei,", "zei.", "zei.", 0.9), fits=(0.95, 0.96), zones=(0.4, None))
+    assert trust._drawn(s, 0) == [1.0, 0.95, 0.96, pytest.approx(-0.01), 0.4]
+    # No zone where the drawings don't differ; nothing where the judge wasn't asked.
+    assert trust._drawn(s, 1)[4] == 0.0
+    assert trust._drawn(_suspect("zei,", "zei.", "zei.", 0.9), 1) == [0.0] * 5
+    assert len(trust.features(s, 1)) == trust.FEATURES
