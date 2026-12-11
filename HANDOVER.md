@@ -11,14 +11,14 @@ the review starts from cached answers. Then the user runs `uv run roboscriptoriu
 
 **Session of 2026-12-11** (resumed 10:17 after the user's hard stop). Committed and pushed:
 `elision-quotes`, `dot-offers`, `render-band` (closed), `render-measures`. Queue:
-- job 150 (light): waits for the arbiters' training on the render measures (screen
-  `robo-render-measures-train`, started by the old job 150, whose waiter the pause ended).
-  Then job 151 its tuning bench (gpu), job 152 the dropped-lines bench, job 153 Qwen 4's.
+- the arbiters trained on the render measures (11:25); job 151 their tuning bench (gpu,
+  from 11:26), then job 152 the dropped-lines bench, job 153 Qwen 4's.
   `queue.sh run`'s waiter now survives a pause.
-- job 154 (gpu): the line-role trees' lines for the four new tuning books and held-out
-  scores; it asks Shisa DE-1 live (the trees-off build meets page turns the scene question
-  never saw). Next: train with them, and try the readers' reading as a feature.
-- job 155 (gpu): the dropped lines labelled again with a tolerant match
+- job 154 done: the line-role trees' lines for the four new tuning books. With them in
+  training, other books' held-out scores fell (Metro 2033 body lines lost 1 → 146, against
+  an older run); job 157 (cpu) scores the same code with all, without the four, without
+  the Bantam scan (`work/probes/sorter-leave-out/`). Then train with what holds.
+- job 158 (light, no model): the dropped lines labelled again with a tolerant match
   (`experiments/dropped_lines.py`, `in_print`) into `work/probes/dropped-lines-near`. The
   exact match labelled real lines as junk (six Bantam dialogue lines, You're never weird's
   modem noises). Read every flipped label, then retrain the decision
