@@ -46,6 +46,8 @@ LIVE = os.environ.get("PROBE_OLLAMA", "http://127.0.0.1:11434")
 # short read ("the", "to") or a caption quoting a nearby sentence must not match by chance.
 SLACK = 300
 TIGHT = 8
+# How much of a line's length the gap must hold (the aligner's words can sit a little off).
+ROOM = 0.6
 # A reading this long that matches a passage of its window this closely (rapidfuzz's partial
 # ratio, 0–100) is the print's line read with a slip.
 NEAR_LETTERS = 8
@@ -55,6 +57,13 @@ NEAR = 88
 def norm(text: str) -> str:
     text = text.lower().replace("’", "").replace("'", "")
     return re.sub(r"\s+", " ", re.sub(r"[^\w ]", " ", text)).strip()
+
+
+def fits(said: str, lo: int, hi: int, pinned: bool) -> bool:
+    """Whether the gap between two found neighbours has room for the line: where they sit side
+    by side in the reference, nothing belongs between them, however well a short read ("to")
+    matches the words around."""
+    return not pinned or (hi - lo - 2 * TIGHT) >= ROOM * len(said)
 
 
 def in_print(said: str, window: str, pinned: bool = True) -> bool:
@@ -145,7 +154,7 @@ def book_rows(spec: str) -> list[dict]:
             "width": page.width, "height": page.height,
             "layer": line.text, "reading": reading, "p_body": role.p_body, "rule": role.rule,
             "window": [lo, hi], "pinned": pinned,
-            "label": int(in_print(said, body[lo:hi], pinned)),
+            "label": int(in_print(said, body[lo:hi], pinned) and fits(said, lo, hi, pinned)),
         })  # fmt: skip
     return rows
 
