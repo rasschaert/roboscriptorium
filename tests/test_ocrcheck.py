@@ -419,7 +419,7 @@ def test_the_word_list_votes_but_decides_nothing(monkeypatch):
             vouched=vouched,
         )  # fmt: skip
 
-    (choice, chosen, votes), confidence = decide("a", "b", 1)
+    (choice, chosen, votes), confidence, _ = decide("a", "b", 1)
     assert (choice, chosen) == ("review", None)
     assert votes == {"clef": "lemand", "winnow": "Iemand", "word list": "Iemand"}
     assert confidence == {"clef": 0.9, "winnow": 0.9}
@@ -442,7 +442,7 @@ def test_a_second_vision_judge_is_asked_the_same_question_and_only_votes(monkeyp
     clef, winnow = SimpleNamespace(model="clef"), SimpleNamespace(model="winnow")
     imajev = SimpleNamespace(model="imajev")
     line = "Toen kwam lemand binnen"
-    (choice, chosen, votes), confidence = ocrcheck._decide(
+    (choice, chosen, votes), confidence, _ = ocrcheck._decide(
         None, 1, 0, line, 10, 16, ["Iemand"], (0, 0, 1, 1), "nld", clef, winnow, None,
         vouched=1, alarms=[imajev],
     )  # fmt: skip
@@ -468,7 +468,7 @@ def test_the_second_vision_judge_is_asked_only_where_the_first_is_unsure(monkeyp
     sure = {"winnow": 0.9, "pplx": 0.8}
     for sure["clef"], wanted in ((0.8, False), (0.3, True)):
         asked = []
-        (_, _, votes), confidence = ocrcheck._decide(
+        (_, _, votes), confidence, _ = ocrcheck._decide(
             None, 1, 0, line, 10, 16, ["Iemand"], (0, 0, 1, 1), "nld", clef, winnow, None,
             alarms=[pplx], alarm_below=0.5,
         )  # fmt: skip
@@ -494,7 +494,7 @@ def test_each_second_vision_judge_votes_and_a_wide_one_sees_the_line_around(monk
     jev = SimpleNamespace(model="jev")
     wide = decide.Wide(SimpleNamespace(model="pplx"), "pplx@wide", ocrcheck.WIDE)
     line = "Toen kwam lemand binnen"
-    (_, _, votes), confidence = ocrcheck._decide(
+    (_, _, votes), confidence, _ = ocrcheck._decide(
         None, 1, 0, line, 10, 16, ["Iemand"], (0, 0, 1, 1), "nld", clef, winnow, None,
         alarms=[jev, wide],
     )  # fmt: skip
@@ -519,7 +519,7 @@ def test_a_text_seat_is_asked_the_text_judges_question_without_the_scan(monkeypa
     clef, winnow = SimpleNamespace(model="clef"), SimpleNamespace(model="winnow")
     jev = decide.Text(SimpleNamespace(model="jev"), "jev@text")
     line = "Toen kwam lemand binnen"
-    (_, _, votes), confidence = ocrcheck._decide(
+    (_, _, votes), confidence, _ = ocrcheck._decide(
         None, 1, 0, line, 10, 16, ["Iemand"], (0, 0, 1, 1), "nld", clef, winnow, None,
         alarms=[jev],
     )  # fmt: skip
@@ -543,13 +543,13 @@ def test_a_words_only_seat_is_asked_where_the_words_differ_and_not_on_punctuatio
     clef, winnow = SimpleNamespace(model="clef"), SimpleNamespace(model="winnow")
     groot = decide.Text(SimpleNamespace(model="groot"), "groot@text", words_only=True)
     line = "Toen kwam lemand binnen."
-    (_, _, votes), _ = ocrcheck._decide(
+    (_, _, votes), _, _ = ocrcheck._decide(
         None, 1, 0, line, 10, 16, ["Iemand"], (0, 0, 1, 1), "nld", clef, winnow, None,
         alarms=[groot],
     )  # fmt: skip
     assert asked.count("groot@text") == 1 and votes["groot@text"] == "lemand"
     asked.clear()
-    (_, _, votes), _ = ocrcheck._decide(
+    (_, _, votes), _, _ = ocrcheck._decide(
         None, 1, 0, line, 17, 24, ["binnen,"], (0, 0, 1, 1), "nld", clef, winnow, None,
         alarms=[groot],
     )  # fmt: skip
