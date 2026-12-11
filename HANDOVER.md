@@ -5,14 +5,18 @@ user. Nothing else lives here (AGENTS.md says which file owns what; decisions.md
 result with its numbers, and git history every earlier version of this file). Rewrite it
 at the end of every session.
 
-**Pieter Daens is ready for the user's review** (338 questions). The accent cut is merged into
-main (2026-12-11, 10b587b); job 156 builds Daens with main and Ollama's address dead to prove
-the review starts from cached answers. Then the user runs `uv run roboscriptorium review work/pieter-daens`.
+**Pieter Daens' review waits for its rebuild with the arbiters reading the render measures**
+(`work/runs/promote-render-measures.sh`, after the merge). Then the user runs
+`uv run roboscriptorium review work/pieter-daens`.
 
 **Session of 2026-12-11** (resumed 10:17 after the user's hard stop). Committed and pushed:
 `elision-quotes`, `dot-offers`, `render-band` (closed), `render-measures`. Queue:
-- the arbiters trained on the render measures (11:25); job 151 their tuning bench (gpu,
-  from 11:26), then job 152 the dropped-lines bench, job 153 Qwen 4's.
+- the arbiters reading the render measures: tuning gained, validation no veto (decisions.md).
+  `render-measures` has main merged in (tests pass; the merge commit waits on signing). Then:
+  merge it into main and queue `work/runs/promote-render-measures.sh` (models, baselines,
+  Pieter Daens rebuilt and resampled). The user's review waits for that rebuild.
+- job 163: the dropped-lines bench (retrained decision, `dropped-lines-near.pkl`, against
+  `tuning-20261210T133301`); job 164 Qwen 4's tuning bench after it.
   `queue.sh run`'s waiter now survives a pause.
 - job 154 done: the line-role trees' lines for the four new tuning books. With them in
   training, other books' held-out scores fell (Metro 2033 body lines lost 1 → 146, against
@@ -20,14 +24,10 @@ the review starts from cached answers. Then the user runs `uv run roboscriptoriu
   the Bantam scan (`work/probes/sorter-leave-out/`): Bantam's slice `9-97:1-8` holds "The
   Fire Balloons" (pages 83–97), which the e-book lacks, labelled "other" (decisions.md).
   Its line cache is cut to page 82 (the full one kept in `work/probes/sorter-leave-out/
-  bantam-pages-9-97.json`); job 159 scores that. **After job 153**: the bench slice to
-  `9-82:1-8` in `bench.py`, golden-notes' entry, then fresh baselines.
-- job 158 (light, no model): the dropped lines labelled again with a tolerant match
-  (`experiments/dropped_lines.py`, `in_print`) into `work/probes/dropped-lines-near`. The
-  exact match labelled real lines as junk (six Bantam dialogue lines, You're never weird's
-  modem noises). Read every flipped label, then retrain the decision
-  (`DROPPED_DATA=work/probes/dropped-lines-near`, the worktree's `train_dropped.py --save`)
-  before job 152 runs, and point `work/runs/dropped-lines-bench.sh` at the new model.
+  bantam-pages-9-97.json`); with it cut, training on all four is best (decisions.md).
+  **After job 153**: the bench slice to `9-82:1-8` in `bench.py`, golden-notes' entry, the
+  four into the line-role training (`train_sorter.py --save`), fresh baselines.
+- dropped lines relabelled and the decision retrained (decisions.md).
 - dot and elision offers: one retraining with them in the trust data, after the render
   measures' bench (decisions.md).
 - Blind-spot report after every trust-data rebuild: `experiments/blind_spots.py`

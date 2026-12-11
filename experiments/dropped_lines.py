@@ -53,14 +53,16 @@ def norm(text: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"[^\w ]", " ", text)).strip()
 
 
-def in_print(said: str, window: str) -> bool:
-    """Whether a normalised reading stands in its window of the normalised reference."""
+def in_print(said: str, window: str, pinned: bool = True) -> bool:
+    """Whether a normalised reading stands in its window of the normalised reference. A close
+    match counts only in a window pinned between two kept lines: an open one reaches the
+    book's first or last pages, where a contents line matches the heading it lists."""
     letters = len(said.replace(" ", ""))
     if letters < 2:
         return False
     if said in window:
         return True
-    return letters >= NEAR_LETTERS and fuzz.partial_ratio(said, window) >= NEAR
+    return pinned and letters >= NEAR_LETTERS and fuzz.partial_ratio(said, window) >= NEAR
 
 
 def book_rows(spec: str) -> list[dict]:
@@ -104,12 +106,17 @@ def book_rows(spec: str) -> list[dict]:
         before = next((j for j in reversed(kept) if j < k), None)
         after = next((j for j in kept if j > k), None)
         lo, hi = 0, len(text)
+        pinned = 0
         if before is not None:
             at = text.find(norm(truth[order[before]].truth))
             lo = max(0, at - SLACK) if at >= 0 else 0
+            pinned += at >= 0
         if after is not None:
             at = text.find(norm(truth[order[after]].truth), lo)
-            hi = min(len(text), at + len(norm(truth[order[after]].truth)) + SLACK) if at >= 0 else hi
+            hi = (
+                min(len(text), at + len(norm(truth[order[after]].truth)) + SLACK) if at >= 0 else hi
+            )
+            pinned += at >= 0
         reading = read.get(ref, "")
         said = norm(reading)
         page = next(p for p in stages.pages if p.number == ref.page)
@@ -120,7 +127,8 @@ def book_rows(spec: str) -> list[dict]:
             "x0": line.x0, "x1": line.x1, "y0": line.y0, "y1": line.y1,
             "width": page.width, "height": page.height,
             "layer": line.text, "reading": reading, "p_body": role.p_body, "rule": role.rule,
-            "window": [lo, hi], "label": int(in_print(said, text[lo:hi])),
+            "window": [lo, hi], "pinned": pinned == 2,
+            "label": int(in_print(said, text[lo:hi], pinned == 2)),
         })  # fmt: skip
     return rows
 
@@ -136,4 +144,6 @@ if __name__ == "__main__":
             continue
         rows = book_rows(spec)
         write_atomic(out, json.dumps(rows, ensure_ascii=False))
-        print(f"{name}: {len(rows)} dropped, {sum(r['label'] for r in rows)} in the print", flush=True)
+        print(
+            f"{name}: {len(rows)} dropped, {sum(r['label'] for r in rows)} in the print", flush=True
+        )
