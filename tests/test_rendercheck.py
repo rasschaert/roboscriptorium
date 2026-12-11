@@ -93,12 +93,15 @@ def test_its_pick_is_a_vote_beside_the_vision_judges(tmp_path):
             return {"reading": decide.Answer("choice", "b", 0.6, {})}
 
     with pymupdf.open(path) as doc:
-        (_, _, votes), confidence = ocrcheck._decide(
+        (_, _, votes), confidence, drawn = ocrcheck._decide(
             doc[0], 1, 0, LINE.format("world"), 16, 21, ["wor1d"], box, "en",
             Vision(), None, DecisionCache(tmp_path / "decisions.jsonl"),
             alarms=[_judge(path)],
         )  # fmt: skip
     assert votes == {"vision": "wor1d", "render": "world"}
+    # Its measures come with its vote, for the arbiter: "world" fits best.
+    assert len(drawn["fits"]) == len(drawn["zones"]) == 2
+    assert drawn["fits"][0] > drawn["fits"][1]
     assert confidence["render"] > 0
 
 
@@ -274,7 +277,7 @@ def test_no_ink_to_compare_is_no_vote(tmp_path):
             return {"reading": decide.Answer("choice", "b", 0.6, {})}
 
     with pymupdf.open(path) as doc:
-        (_, _, votes), _ = ocrcheck._decide(
+        (_, _, votes), _, _ = ocrcheck._decide(
             doc[0], 1, 0, LINE.format("world"), 16, 21, ["wor1d"], (30, 90, 80, 110), "en",
             Vision(), None, DecisionCache(tmp_path / "decisions.jsonl"),
             alarms=[_judge(path)],

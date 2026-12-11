@@ -6,13 +6,15 @@ only where they differ). No models.
 
     uv run python experiments/render_measures.py <book> [<book> …]
 
-Writes `work/probes/render-measures/<book>.json`: per place `"page|line|start"`,
+Reads the trust data in `work/probes/ocr-trust` (or `ROBO_TRUST_DATA`); writes
+`work/probes/render-measures/<book>.json` (or under `ROBO_RENDER_MEASURES`): per place `"page|line|start"`,
 `{"fits": [...], "zone": [...]}` (zone per version against the best fit's version, the
 best's own against the runner-up; null where the drawings don't differ). A book already
 written is skipped; a stop loses the book in flight.
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -24,8 +26,8 @@ from roboscriptorium.book import Book
 from roboscriptorium.config import Settings
 from roboscriptorium.files import write_atomic
 
-DATA = Path("work/probes/ocr-trust")
-OUT = Path("work/probes/render-measures")
+DATA = Path(os.environ.get("ROBO_TRUST_DATA", "work/probes/ocr-trust"))
+OUT = Path(os.environ.get("ROBO_RENDER_MEASURES", "work/probes/render-measures"))
 
 
 def measure(name: str) -> None:

@@ -1784,3 +1784,39 @@ pages an hour to 113 over a stretch only partly in Low Power Mode (2026-10-14).
 | 2026-12-09 | train arbiter, trust-trees-offers (d=4, iter=300, l2=5, mf=0.8) | 0 | 96 | 0 |
 | 2026-12-09 | bench tuning, trust-trees (d=4, iter=300, l2=5, mf=0.8) | 0 | 6 | 0 |
 | 2026-12-09 | bench tuning, production baseline re-scored at d455519 | 0 | 6 | 0 |
+| 2026-12-10 | bench tuning, production baseline at 7b43159 | 0 | 139 | 0 |
+| 2026-12-10 | bench validation, production baseline at 0c92214 | 0 | 20 | 0 |
+| 2026-12-10 | bench validation, trust-trees (d=4, iter=300, l2=5, mf=0.8) | 0 | 21 | 0 |
+| 2026-12-10 | pieter-daens rebuilt without Qwen 4, deeper arbiter trees (warm) | 781 | 25 | 0 |
+| 2026-12-10 | bench tuning, render: quote order, line band, ellipsis as stops | 0 | 84 | 1 |
+| 2026-12-10 | bench tuning, render: quote order, line band, ellipsis as stops (judges live) | 0 | 65 | 0 |
+| 2026-12-10 | held-out arbiter scoring, trust-trees | 0 | 0 | 0 |
+| 2026-12-10 | bench tuning, production baseline at 45d5ee2 | 0 | 139 | 0 |
+| 2026-12-10 | bench validation, production baseline at 45d5ee2 | 0 | 20 | 0 |
+| 2026-12-10 | bench tuning, accent offers cut against the book's own fits | 0 | 16 | 0 |
+| 2026-12-10 | held-out arbiter scoring, trust-trees | 0 | 0 | 0 |
+| 2026-12-10 | bench validation, accent offers cut against the book's own fits | 0 | 3 | 0 |
+| 2026-12-10 | pieter-daens rebuilt with the accent offers cut (warm) | 781 | 12 | 0 |
+| 2026-12-10 | held-out arbiter scoring, trust-trees | 0 | 0 | 0 |
+| 2026-12-10 | bench tuning, accent offers 0.06 above the book's level | 0 | 17 | 0 |
+| 2026-12-10 | bench tuning, render: comma tuck only, line band, ellipsis as stops (FITS 16) | 0 | 31 | 0 |
+| 2026-12-10 | held-out arbiter scoring, trust-trees | 0 | 0 | 0 |
+| 2026-12-10 | held-out arbiter scoring, judge-records | 0 | 24 | 0 |
+| 2026-12-11 | bench tuning, dot offers | 0 | 75 | 0 |
+| 2026-12-11 | held-out arbiter scoring, book-words | 0 | 19 | 0 |
+| 2026-12-11 | bench tuning, render: comma tuck, line band (FITS 17) | 0 | 31 | 0 |
+| 2026-12-11 | held-out arbiter scoring, render-measures | 0 | 19 | 0 |
+| 2026-12-11 | bench tuning, elision offers | 0 | 32 | 0 |
+| 2026-12-11 | bench tuning, dot offers without four stops or a lost quote | 0 | 22 | 0 |
+| 2026-12-11 | held-out arbiter scoring, render-measures as main draws | 0 | 23 | 0 |
+| 2026-12-11 | train arbiter, render measures (base) | 0 | 161 | 0 |
+| 2026-12-11 | line-role lines for the four new tuning books, held-out scores | 0 | 1 | 1 |
+| 2026-12-11 | line-role lines for the four new tuning books, held-out scores | 0 | 13 | 0 |
+| 2026-12-11 | Pieter Daens warm build check (main, accent cut merged) | 0 | 14 | 0 |
+| 2026-12-11 | train arbiter, render measures (offers) | 0 | 350 | 0 |
+| 2026-12-11 | line-role held-out scores, left out: all | 0 | 3 | 0 |
+| 2026-12-11 | line-role held-out scores, left out: four | 0 | 2 | 0 |
+| 2026-12-11 | line-role held-out scores, left out: bantam | 0 | 3 | 0 |
+| 2026-12-11 | bench tuning, arbiters reading the render measures (FITS 18) | 0 | 35 | 0 |
+| 2026-12-11 | line-role held-out scores, left out: bantam82 | 0 | 3 | 0 |
+| 2026-12-11 | bench validation, arbiters reading the render measures (FITS 18) | 0 | 8 | 0 |

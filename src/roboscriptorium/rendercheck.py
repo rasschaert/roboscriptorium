@@ -40,8 +40,9 @@ MODEL = "render"
 MARK_MODEL = "render-mark"
 # The cached match's format.
 VERSION = 2
-# How a place is cut and drawn: part of the judge's answers' cache key.
-FITS = 12
+# How a place is cut and drawn, and what its answer keeps: part of the judge's answers'
+# cache key.
+FITS = 18
 # How a mark is drawn and scored: part of the accent offers' cache key (`Judge.marks`).
 MARKS = 10
 DPI = 400
@@ -814,7 +815,26 @@ class Judge:
         scores = fits(face, self._match.spread, self._match.size, ink, versions)
         order = sorted(range(len(versions)), key=lambda i: -scores[i])
         sure = sureness(scores[order[0]], scores[order[0]] - scores[order[1]])
-        return {"reading": Answer("choice", letters[order[0]], sure, {})}
+        return {
+            "reading": Answer("choice", letters[order[0]], sure, {}),
+            "measures": measures(face, self._match, ink, versions, scores),
+        }
+
+
+def measures(
+    face: Face, found: Match, ink: np.ndarray, versions: list[str], scores: list[float]
+) -> dict:
+    """The judge's measures as numbers, for the arbiter (`trust._drawn`): each version's
+    whole-word fit, and its difference-zone score (`mark_differ`) against the best-fitting
+    version, the best's own against the runner-up; None where the two draw alike."""
+    order = sorted(range(len(versions)), key=lambda i: -scores[i])
+    best, second = order[0], order[1]
+    zones = []
+    for i, v in enumerate(versions):
+        rival = versions[second] if i == best else versions[best]
+        z = mark_differ(face, found, ink, v, rival) if v != rival else None
+        zones.append(None if z is None else round(float(z), 4))
+    return {"fits": [round(float(f), 4) for f in scores], "zones": zones}
 
 
 def italic_tells(versions: list[str]) -> bool:

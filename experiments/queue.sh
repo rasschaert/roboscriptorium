@@ -55,7 +55,7 @@ case ${1:-} in
     name=$2; shift 2
     trap 'experiments/stop-run.sh $name >/dev/null 2>&1; exit 143' TERM INT
     experiments/detached.sh $name "$@"
-    while { screen -ls || true; } | grep -q "\.robo-${name}[[:space:]]"; do sleep 10 & wait $!; done
+    while { screen -ls || true; } | grep -q "\.robo-${name}[[:space:]]"; do sleep 10 & wait $! || true; done
     tail -3 work/runs/$name.out 2>/dev/null || true
     exit $(cat work/runs/$name.exit 2>/dev/null || print 1)
     ;;

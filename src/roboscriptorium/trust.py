@@ -27,7 +27,7 @@ from roboscriptorium.files import write_atomic
 from roboscriptorium.ocrcheck import Suspect, _typographic
 from roboscriptorium.reflow import _SPACE_BEFORE_PUNCTUATION
 
-MODEL_VERSION = 6
+MODEL_VERSION = 7
 # A substitution's prior counts only when the training books that show it number this
 # many: one book's reference conventions must not teach every other book.
 MIN_BOOKS = 2
@@ -53,7 +53,7 @@ SEATS = 3
 def width(readings: tuple[str, ...] = READINGS, seats: int = SEATS) -> int:
     """The length of `features` over these readings and judge seats; a saved model of
     another width can't score them."""
-    return 23 + len(readings) + 3 * (seats - SEATS)
+    return 28 + len(readings) + 3 * (seats - SEATS)
 
 
 FEATURES = width()
@@ -356,6 +356,7 @@ def features(
         float(_plain(v) == _plain(ours) and v != ours),
         float(v.lower() == ours.lower() and v != ours),
         float(len(v) - len(ours)),
+        *_drawn(s, k),
     ]
     picks = []
     judges = s.judged_by[:seats]
@@ -367,6 +368,20 @@ def features(
     # Whether the vision and the text judge both pick it.
     f.append(float(all(picks[:2])))
     return f + prior(s, k, pairs or {})
+
+
+def _drawn(s: Suspect, k: int) -> list[float]:
+    """The render judge's measures of version k, as numbers rather than its one vote:
+    whether there are any, k's whole-word fit, its best rival's, the margin, and k's
+    difference-zone score (0 where the drawings don't differ). The zone sees a quote, a
+    dash or a stop the whole word's fit drowns, and misses where a letter's shape barely
+    changes (l/I, i/j): the trees weigh the two by the kind of change."""
+    if len(s.fits) != 1 + len(s.others):
+        return [0.0, 0.0, 0.0, 0.0, 0.0]
+    own = s.fits[k]
+    rival = max(f for i, f in enumerate(s.fits) if i != k)
+    zone = s.zones[k] if len(s.zones) == len(s.fits) and s.zones[k] is not None else 0.0
+    return [1.0, own, rival, own - rival, zone]
 
 
 def probabilities(trust: Trust, s: Suspect) -> np.ndarray:
