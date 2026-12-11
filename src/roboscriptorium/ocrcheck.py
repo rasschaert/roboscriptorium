@@ -292,8 +292,10 @@ def check(
     args = (pdf, pages, readings, lang)
     rest = (cache, lexicon, style)
     judges = [m for m in (vision, reader, *alarms) if m is not None]
+    settle = lambda: [o.settle() for o in marks if hasattr(o, "settle")]  # noqa: E731
     for live in judges[:-1]:
         later = lambda m, live=live: m if m is None or m is live else _Later(m)  # noqa: E731
+        settle()
         _check(
             *args,
             later(vision),
@@ -307,6 +309,7 @@ def check(
             ask_only,
             judge=live.model,
         )
+    settle()
     found = _check(
         *args,
         vision,

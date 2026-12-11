@@ -143,3 +143,22 @@ def test_a_stopped_ocr_check_keeps_the_marks_drawn_before_the_stop(tmp_path, mon
     assert not set(drawn) & set(again.asked)
     assert set(again.asked) <= set(accentmarks.stressed("maar") + accentmarks.stressed("niet")
                                    + accentmarks.stressed("hier"))  # fmt: skip
+
+
+def test_a_mark_is_offered_only_where_it_stands_out_from_the_books_own(tmp_path):
+    """A typeface whose i-dot fits the acute lifts every i over the cut; once the book's
+    fits are held, only the few that stand out from the book's other i's are offered."""
+
+    class ByPage(Drawer):
+        def mark(self, page, number, box, marked, plain):
+            return 0.80 + number / 1000 if marked == "ín" else 0.97
+
+    marks = accentmarks.Marks(ByPage({}), tmp_path / "marks.json")
+    box = lambda a0, a1: (0, 0, 1, 1)  # noqa: E731
+    first = [marks.doubts(None, n, 0, "in", [], box) for n in range(1, 101)]
+    assert all(first)  # the book's first pass: the cut alone
+    marks.settle()
+    again = [n for n in range(1, 101) if marks.doubts(None, n, 0, "in", [], box)]
+    assert again == [100]
+    # Another vowel keeps its own level: the book's one "wíj" still stands out.
+    assert marks.doubts(None, 7, 1, "wij", [], box) == [(0, 3, ["wíj"])]
