@@ -20,6 +20,8 @@ at the end of every session.
   and the four new books (`work/models/line-roles-bantam82*.pkl`, nothing in production), then a
   tuning bench with them (`ROBO_SORTER_MODEL`). Read Bantam's dialogue lines first. Then job 182,
   Qwen 4's tuning bench, overnight.
+- the battery guard said "continued" at 20:08 but the bench's processes stayed stopped until
+  `kill -CONT` by hand: check `priority.guard`'s continue the next time it holds (decisions.md).
 - screened today, none taken (models.md): pplx-decider-flash v1.3 (the 27B v1.3 is downloaded,
   waits for an Ollama build), lfm3-omni, molmo3 8B, inkling-2-mini again.
 - Pieter Daens: rebuilt with the render-measure arbiters, 307 questions; the user answered 12
