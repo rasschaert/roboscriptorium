@@ -75,6 +75,8 @@ def main() -> None:
         model = model_of(X, y)
         Xh, yh, rows = books[held]
         keep = model.predict_proba(Xh)[:, 1] >= 0.5
+        # The build keeps a line inside a marked picture out (dropped.rescue).
+        keep &= Xh[:, dropped.FEATURES.index("in_figure")] < 0.5
         right, wrong, missed = int((keep & (yh == 1)).sum()), int((keep & (yh == 0)).sum()), int((~keep & (yh == 1)).sum())
         tag = "" if held in TUNING else " (validation)"
         print(f"{held[:40]:40} dropped {len(yh):4} real {int(yh.sum()):3}  kept right {right:3} wrong {wrong:3} missed {missed:3}{tag}")

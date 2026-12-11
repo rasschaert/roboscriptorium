@@ -131,7 +131,14 @@ def rescue(
             )  # fmt: skip
         )
     p = keeper.model.predict_proba(np.array(rows))[:, 1]
-    kept = {ref: float(q) for ref, q in zip(refs, p, strict=True) if q >= KEEP_AT}
+    # A line inside a marked picture stays out: the tuning books' pictures read as garbage, so the
+    # trees can't learn that a screenshot's clean words aren't the book's.
+    figure = FEATURES.index("in_figure")
+    kept = {
+        ref: float(q)
+        for ref, q, row in zip(refs, p, rows, strict=True)
+        if q >= KEEP_AT and not row[figure]
+    }
     if not kept:
         return pages, roles
     out_roles = dict(roles)

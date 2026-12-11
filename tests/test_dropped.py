@@ -67,3 +67,18 @@ def test_a_line_in_a_figure_is_told_from_a_line_in_the_text():
     assert dropped.place(line, [shot, text]) == (1.0, 0.0)
     assert dropped.place(Line("x", 40, 400, 300, 410), [shot, text]) == (0.0, 1.0)
     assert dropped.place(line, None) == (0.0, 0.0)
+
+
+def test_a_line_inside_a_marked_picture_stays_out_however_clean_it_reads():
+    from roboscriptorium.layout import Region
+
+    page = _page()
+    roles = {SourceRef(5, i): LineRole("artifact", 0.99, 0.0, "trees") for i in (1, 2)}
+    readings = {SourceRef(5, 1): 'Then I said, "Yes."', SourceRef(5, 2): '"Dat Ass." Internet'}
+    shot = Region("figure", 0.9, 30, 95, 320, 300)
+    pages, out = dropped.rescue(
+        [page], roles, readings, dropped.Keeper(_Quoted()), lambda w: True, {5: [shot]}
+    )
+    # The line above the picture still comes back; the tweet inside it stays dropped.
+    assert out[SourceRef(5, 1)].role == "body"
+    assert out[SourceRef(5, 2)].role == "artifact" and pages[0].lines[2].text == "ae nite 4 Betas"
