@@ -5,10 +5,11 @@
     uv run python experiments/train_dropped.py [--examples] [--save <path>]
 
 `--save` trains on every tuning book and writes the decision the pipeline reads
-(ROBO_DROPPED_MODEL).
+(ROBO_DROPPED_MODEL). `DROPPED_DATA` names another folder of rows.
 """
 
 import json
+import os
 from types import SimpleNamespace
 import sys
 from pathlib import Path
@@ -21,7 +22,7 @@ from roboscriptorium.book import Book
 from roboscriptorium.layout import Region
 from roboscriptorium.lexicon import Lexicon
 
-DATA = Path("work/probes/dropped-lines")
+DATA = Path(os.environ.get("DROPPED_DATA", "work/probes/dropped-lines"))
 TUNING = {s.split(":")[0] for s in bench.SETS["tuning"]}
 _lexicons: dict[str, Lexicon] = {}
 
