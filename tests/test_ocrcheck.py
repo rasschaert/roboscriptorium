@@ -1477,3 +1477,61 @@ def test_blanks_of_any_length_are_one_version():
     )
     assert [v for _, _, v in found] == [["____ branch"]]
     assert ocrcheck.merged_differences("the ___ branch", ["the ________ branch"]) == []
+
+
+def test_no_dot_offer_where_a_quote_mark_was_read_as_a_stop():
+    # The mark kept: "...'" is offered, never "...." or "... ." for it.
+    assert ocrcheck.dot_versions("in the end... His", 10, 14, ["....", "..'"]) == ["...'"]
+    assert ocrcheck.dot_versions("onschuldig..' Dan", 10, 13, []) == ["...'"]
+    assert ocrcheck.dot_versions("x .. ' y", 2, 6, [".. ."]) == ["... '"]
+
+
+def test_no_dot_offer_where_no_version_holds_two_stops_alone():
+    # A whole ellipsis, four stops, a stop alone: nothing lost to make whole.
+    assert ocrcheck.dot_versions("genoemd... en", 7, 10, ["…"]) == []
+    assert ocrcheck.dot_versions("ja.... nee", 2, 6, ["...."]) == []
+    assert ocrcheck.dot_versions("Hallo. Ik", 5, 6, [","]) == []
+    # Two stops far from the span are no business of its.
+    assert ocrcheck.dot_versions("Ja.. maar hij zei", 14, 17, ["zej"]) == []
+
+
+def test_two_stops_at_the_span_offer_the_whole_ellipsis():
+    # The reading adds one stop after the layer's: the span is the stop alone.
+    assert ocrcheck.dot_versions("genoemd. en", 8, 8, ["."]) == [".."]
+    assert ocrcheck.dot_versions("Schillerovskaya .", 16, 17, [". ."]) == ["..."]
+    # The layer's own two stops too; a space before the ellipsis makes no other version.
+    assert ocrcheck.dot_versions("again . .", 6, 9, ["..."]) == []
+    assert ocrcheck.dot_versions("Kurskaya..", 0, 10, ["Kurskaya . ."]) == ["Kurskaya..."]
+
+
+def test_the_ocr_check_puts_the_whole_ellipsis_to_the_judges(tmp_path):
+    from types import SimpleNamespace
+
+    from roboscriptorium.roles import DecisionCache
+
+    path = tmp_path / "book.pdf"
+    doc = pymupdf.open()
+    doc.new_page(width=300, height=400).insert_text((20, 50), "zij genoemd. en met", fontsize=11)
+    doc.save(path)
+    pages = pdf.read_text_layer(path)
+    readings = {"glm": {SourceRef(1, 0): "zij genoemd.. en met"}}
+    judge = SimpleNamespace(
+        model="clef",
+        decide=lambda state, questions, image_png=None: {
+            "reading": SimpleNamespace(
+                value=sorted(questions["reading"]["criteria"])[-1], confidence=0.9
+            )
+        },
+    )
+
+    def run(offers: bool, name: str):
+        return ocrcheck.check(
+            path, pages, readings, "nld", judge, judge, DecisionCache(tmp_path / name),
+            dot_offers=offers,
+        )  # fmt: skip
+
+    assert [s.others for s in run(False, "a.jsonl")] == [("genoemd..",)]
+    found = run(True, "b.jsonl")
+    # The judges see the whole ellipsis; no reading has it, so the arbiter decides.
+    assert [s.others for s in found] == [("genoemd..", "genoemd...")]
+    assert found[0].votes["clef"] == "genoemd..."

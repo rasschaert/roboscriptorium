@@ -269,11 +269,13 @@ def check(
     descent: float | None = None,
     marks=(),
     ask_only: frozenset[tuple[int, int]] | None = None,
+    dot_offers: bool = False,
 ) -> list[Suspect]:
     """Suspects where any other reading (by name) differs from the text layer, each with a
     decision, and with `lower_capitals` where small capitals may have been read in lower
-    case though no reading disputes it (`capitals_doubts`), and with each of `marks` where
-    the scan shows what every reading lacks: an accent over a word
+    case though no reading disputes it (`capitals_doubts`), with `dot_offers` a whole
+    ellipsis offered where a version holds two stops (`dot_versions`), and with each of
+    `marks` where the scan shows what every reading lacks: an accent over a word
     (`accentmarks.Marks.doubts`), a nested quotation's outer mark (`quotemarks.Nested`).
     `style` tells the vision
     judges how the book is set (`quotes.style_note`).
@@ -306,6 +308,7 @@ def check(
             marks,
             ask_only,
             judge=live.model,
+            dot_offers=dot_offers,
         )
     found = _check(
         *args,
@@ -319,6 +322,7 @@ def check(
         marks,
         ask_only,
         judge=judges[-1].model if judges else "",
+        dot_offers=dot_offers,
     )
     for offers in marks:
         offers.save()
@@ -370,6 +374,7 @@ def _check(
     marks=(),
     ask_only: frozenset[tuple[int, int]] | None = None,
     judge: str = "",
+    dot_offers: bool = False,
 ) -> list[Suspect]:
     """`check`'s pass over the book with the judges as given, `judge` the one answering
     anew; with the book's `descent`, each suspect's crop stops at the line above's
@@ -403,6 +408,11 @@ def _check(
                     page.lines[k + 1].text if k + 1 < len(page.lines) else "",
                 )
                 differences = merged_differences(ours, read, curly)
+                if dot_offers:
+                    differences = [
+                        (d0, d1, [*vs, *dot_versions(ours, d0, d1, vs)])
+                        for d0, d1, vs in differences
+                    ]
                 if lower_capitals:
                     differences = [
                         (d0, d1, [*vs, *capitals_versions(ours[d0:d1], vs, counts)])
@@ -841,6 +851,49 @@ def capitals_doubts(
                              for p0, p1 in pieces]))  # fmt: skip
         taken = [*taken, (a0, a1)]
     return out
+
+
+# Two stops, a space between them or none, with no third beside: an ellipsis a reader read
+# with a dot lost ("genoemd.." where the print sets "genoemd…").
+_SHORT_ELLIPSIS = re.compile(r"(?<![.…])\. ?\.(?![.…])")
+_FOUR_STOPS = re.compile(r"\.(?: ?\.){3}")
+
+
+def dot_versions(line: str, d0: int, d1: int, versions: list[str]) -> list[str]:
+    """More versions of the span `line[d0:d1]` the readings dispute: where the line, read
+    with the span or one of its `versions`, holds two stops at the span
+    (`_SHORT_ELLIPSIS`), that span with a whole ellipsis made there. Every reader may lose
+    the same dot, so no version has three; the build sets "..." in the book's own
+    ellipsis style later (`typography`), so a space before it makes no other version. None
+    that sets four stops or fewer quote marks than the reading: there a reader read a quote
+    mark as a stop (Metro 2033's "...'"). No more than the judges have options left for."""
+    head, tail = line[:d0], line[d1:]
+    seen = {_dotless_space(v) for v in (line[d0:d1], *versions)}
+    out: list[str] = []
+    for version in (line[d0:d1], *versions):
+        read = head + version + tail
+        for m in _SHORT_ELLIPSIS.finditer(read):
+            if m.end() < d0 or m.start() > d0 + len(version):
+                continue
+            whole = read[: m.start()] + "..." + read[m.end() :]
+            if not (whole.startswith(head) and whole.endswith(tail)):
+                continue
+            span = whole[d0 : len(whole) - len(tail)]
+            # A quote mark read as a stop ("that.." for "that...'") would lose the mark.
+            if _FOUR_STOPS.search(whole) or _quotes(span) < _quotes(version):
+                continue
+            if _dotless_space(span) not in seen:
+                seen.add(_dotless_space(span))
+                out.append(span)
+    return out[: max(0, len(LETTERS) - 1 - len(versions))]
+
+
+def _quotes(text: str) -> int:
+    return sum(c in "'\"‘’“”" for c in text)
+
+
+def _dotless_space(text: str) -> str:
+    return re.sub(r" +(?=\.\.\.|…)", "", text)
 
 
 def capitals_versions(ours: str, versions: list[str], words: Counter) -> list[str]:

@@ -77,6 +77,10 @@ class Settings:
     # read as punctuation; `speckmarks.py`). Decided by `offer_trust_model` (docs/decisions.md,
     # 2026-11-18 and 11-19).
     speck_doubts: bool = True
+    # A whole ellipsis offered where a reading of a disputed span holds two stops ("genoemd..",
+    # ". ."): every reader may lose the same dot (`ocrcheck.dot_versions`). Decided by
+    # `offer_trust_model` with the other offers.
+    dot_offers: bool = True
     # The judges' crops and the render judge's window stop at the line above's
     # descenders (`readers.own_span`): set tight, a padded crop holds them, and judges
     # took them for marks (Andere levens' "dië").
@@ -228,6 +232,7 @@ class Settings:
             accent_doubts=_flag("ROBO_ACCENT_DOUBTS", defaults.accent_doubts),
             nested_quote_doubts=_flag("ROBO_NESTED_QUOTES", defaults.nested_quote_doubts),
             speck_doubts=_flag("ROBO_SPECK_DOUBTS", defaults.speck_doubts),
+            dot_offers=_flag("ROBO_DOT_OFFERS", defaults.dot_offers),
             crop_descent=_flag("ROBO_CROP_DESCENT", defaults.crop_descent),
             llama_url=os.environ.get("ROBO_LLAMA_URL", defaults.llama_url),
             fonts=os.environ.get("ROBO_FONTS", defaults.fonts),
