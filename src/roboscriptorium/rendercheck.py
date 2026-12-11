@@ -41,7 +41,7 @@ MARK_MODEL = "render-mark"
 # The cached match's format.
 VERSION = 2
 # How a place is cut and drawn: part of the judge's answers' cache key.
-FITS = 15
+FITS = 17
 # How a mark is drawn and scored: part of the accent offers' cache key (`Judge.marks`).
 MARKS = 10
 DPI = 400
@@ -61,13 +61,15 @@ SPREADS = (-3, 0, 3, 5)
 WORD_GAP = 0.2
 # Ink no wider and hardly taller than this, in line heights, is a dot.
 DOT = 0.16
-# An ellipsis set as stops: the blank added between two dots, in ems (none: the stops'
-# own spacing, which a face's "…" glyph sets wider).
-DOT_GAPS = (0.0, 0.08, 0.16, 0.26, 0.4)
+# An ellipsis set as stops: the blank added between two dots, in ems. Drawn at the stops' own
+# spacing too, it fit a stop and a spaced ellipsis ("vergissing. ...") as well as the print's
+# three dots (Het geluid van bananen, decisions.md 2026-12-10).
+DOT_GAPS = (0.08, 0.16, 0.26, 0.4)
 # A closing quote set over an ellipsis's last dot, as some books kern it: how far left, in ems.
 KERNS = (-0.12, -0.22, -0.32)
-# A stop or comma and a closing quote set tight, in either order: the second mark pulled
-# back this far, in ems. Further, the quote of ".’" lands before the stop and draws "’.".
+# A comma and a closing quote set tight, in either order: the second mark pulled back this
+# far, in ems. Kerned deeper, the quote of ",’" lands before the comma and draws "’,"; a stop
+# takes the deeper kerns (`KERNS`), which books set over it (Vals alarm's "hoor.’").
 TUCK = -0.12
 # Small capitals drawn as capitals at this share of their size.
 SMALL_CAPS = (0.74, 0.82)
@@ -607,7 +609,7 @@ def drawings(face: Face, version: str) -> list[np.ndarray]:
     where it has one."""
     ways = [[(version, 1.0, 0.0)]]
     if m := _STOP_QUOTE.search(version):
-        for kern in KERNS if m.group(1) == "…" else (TUCK,):
+        for kern in (TUCK,) if m.group(1) == "," else KERNS:
             ways.append([(version[: m.end(1)], 1.0, 0.0), (version[m.end(1) :], 1.0, kern)])
     if m := _QUOTE_STOP.search(version):
         ways.append([(version[: m.end(1)], 1.0, 0.0), (version[m.end(1) :], 1.0, TUCK)])

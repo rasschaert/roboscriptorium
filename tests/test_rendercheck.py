@@ -419,14 +419,6 @@ def test_on_a_tightly_leaded_page_the_neighbours_ink_does_not_bridge_the_word_sp
     assert (word[2] - word[0]) * rendercheck.DPI / 72 <= dots.shape[1] < wide + 40
 
 
-def test_an_ellipsis_is_drawn_as_stops_at_their_own_spacing_too():
-    face = rendercheck.Face(lambda px: ImageFont.load_default(px))
-    stops = rendercheck._pieces(face, [("world...", 1.0, 0.0)])
-    assert any(
-        g.shape == stops.shape and (g == stops).all() for g in rendercheck.drawings(face, "world…")
-    )
-
-
 @pytest.mark.parametrize(
     ("printed", "versions", "picked"),
     [
@@ -450,10 +442,13 @@ def test_a_stop_and_a_closing_quote_are_told_apart_in_either_order(
     assert _judge(path).decide(state, _question(versions))["reading"].value == picked
 
 
-def test_either_order_of_a_stop_and_quote_is_drawn_as_tightly_and_an_ellipsis_kerned_further():
+def test_a_comma_and_quote_are_tucked_in_either_order_and_a_stop_kerned_further():
     face = rendercheck.Face(lambda px: ImageFont.load_default(px))
     plain = len(rendercheck.drawings(face, "Rijn"))
-    assert len(rendercheck.drawings(face, "Rijn.’")) == plain + 1
+    assert len(rendercheck.drawings(face, "Rijn,’")) == plain + 1
+    assert len(rendercheck.drawings(face, "Rijn’,")) == plain + 1
     assert len(rendercheck.drawings(face, "Rijn’.")) == plain + 1
+    # A stop takes the deeper kerns books set a quote over it with ("hoor.’").
+    assert len(rendercheck.drawings(face, "Rijn.’")) == plain + len(rendercheck.KERNS)
     dots = len(rendercheck.DOT_GAPS)
     assert len(rendercheck.drawings(face, "Rijn…’")) == plain + len(rendercheck.KERNS) + dots
