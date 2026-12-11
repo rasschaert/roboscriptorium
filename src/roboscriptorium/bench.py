@@ -74,7 +74,7 @@ SETS = {
         "heldere-hemel--ia-scan",
         "vele-hemels-boven-de-zevende--ia-scan:9-88:1-20",
         "the-illustrated-man--harper-perennial:7-91:1-7",
-        "the-illustrated-man-bantam--bantam-pathfinder:9-97:1-8",
+        "the-illustrated-man-bantam--bantam-pathfinder:9-82:1-8",
     ],
     "validation": [
         "de-kerk-van-de-dode-meisjes--ia-scan:11-107:1-13",
