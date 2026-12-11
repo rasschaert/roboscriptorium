@@ -15,12 +15,15 @@ at the end of every session.
   Merged into main (9dfbfc6). Job 164 `work/runs/promote-render-measures.sh` (models,
   baselines, Pieter Daens rebuilt and resampled) after the dropped-lines bench; job 165
   Qwen 4's tuning bench after it. The user's review waits for that rebuild.
-- dropped-lines bench WORSE as it stood (decisions.md): labels relabelled against body text
-  only (jobs 166–167, `work/probes/dropped-lines-body`); then retrain (`DROPPED_DATA=work/probes/
-  dropped-lines-body`, `train_dropped.py --save work/models/dropped-lines-body.pkl`), bench the
-  branch (main merged in) against the new baseline, then Qwen 4's tuning bench
-  (`work/runs/bench-qwen4-tuning.sh`, taken out of the queue to wait for it).
-  `queue.sh run`'s waiter now survives a pause.
+- dropped-lines bench WORSE as it stood (decisions.md): relabelled against body text only, the
+  window between two found neighbours their gap ± 8 characters (jobs 169–170, no model,
+  `work/probes/dropped-lines-gap`); job 171 retrains (`work/models/dropped-lines-gap.pkl`) and
+  benches the branch on tuning against the render measures' baseline. Then Qwen 4's tuning bench
+  (`work/runs/bench-qwen4-tuning.sh`, out of the queue until then).
+- job 168: pplx-decider-flash v1.3 first look, crop and text (`work/runs/first-look-pplx13.sh`,
+  its own server `experiments/pplx_server.py` in `~/models/roboscriptorium/pplx-decider-env`).
+  The 27B v1.3 is downloaded (50 GB) but doesn't fit as their package loads it off CUDA
+  (float32, ~108 GB): an 8-bit load only if flash v1.3 beats v1.2 on the shared misses.
 - job 154 done: the line-role trees' lines for the four new tuning books. With them in
   training, other books' held-out scores fell (Metro 2033 body lines lost 1 → 146, against
   an older run); job 157 (cpu) scores the same code with all, without the four, without
