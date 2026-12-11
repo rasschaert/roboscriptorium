@@ -41,10 +41,11 @@ from roboscriptorium.ir import SourceRef
 OUT = Path(os.environ.get("DROPPED_OUT", "work/probes/dropped-lines"))
 LIVE = os.environ.get("PROBE_OLLAMA", "http://127.0.0.1:11434")
 # Reference characters searched past either neighbour: the aligner's words can sit a little off.
-# Between two neighbours both found, only a little past them, so a caption quoting a sentence a
-# paragraph away is not taken for the line between them.
+# Between two neighbours both found, only the gap between them and a few characters either side:
+# where the neighbours sit side by side in the reference, nothing belongs between them, and a
+# short read ("the", "to") or a caption quoting a nearby sentence must not match by chance.
 SLACK = 300
-TIGHT = 40
+TIGHT = 8
 # A reading this long that matches a passage of its window this closely (rapidfuzz's partial
 # ratio, 0–100) is the print's line read with a slip.
 NEAR_LETTERS = 8
