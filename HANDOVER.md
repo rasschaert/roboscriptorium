@@ -17,7 +17,11 @@ the review starts from cached answers. Then the user runs `uv run roboscriptoriu
 - job 154 done: the line-role trees' lines for the four new tuning books. With them in
   training, other books' held-out scores fell (Metro 2033 body lines lost 1 → 146, against
   an older run); job 157 (cpu) scores the same code with all, without the four, without
-  the Bantam scan (`work/probes/sorter-leave-out/`). Then train with what holds.
+  the Bantam scan (`work/probes/sorter-leave-out/`): Bantam's slice `9-97:1-8` holds "The
+  Fire Balloons" (pages 83–97), which the e-book lacks, labelled "other" (decisions.md).
+  Its line cache is cut to page 82 (the full one kept in `work/probes/sorter-leave-out/
+  bantam-pages-9-97.json`); job 159 scores that. **After job 153**: the bench slice to
+  `9-82:1-8` in `bench.py`, golden-notes' entry, then fresh baselines.
 - job 158 (light, no model): the dropped lines labelled again with a tolerant match
   (`experiments/dropped_lines.py`, `in_print`) into `work/probes/dropped-lines-near`. The
   exact match labelled real lines as junk (six Bantam dialogue lines, You're never weird's
