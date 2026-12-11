@@ -393,7 +393,7 @@ def run(
                 book_style(book, whole, style, dots), alarms, settings.alarm_below,
                 settings.lower_capitals,
                 line_descent(book, whole) if settings.crop_descent else None,
-                tuple(marks), settings.judge_lines,
+                tuple(marks), settings.judge_lines, elision_offers=settings.elision_offers,
             )  # fmt: skip
             decider = "fixed rule"
             if settings.ocr_trust:

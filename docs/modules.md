@@ -362,7 +362,10 @@ in [how-it-works.md](how-it-works.md). Keep this file true when a module changes
   "u-bocht") is a suspect of its own, its capitals the other version (`capitals_doubts`,
   `capital_pieces`, the book's word counts from `book_words`), and a disputed span's
   reading with such a piece gets it in capitals as one more version (`capitals_versions`:
-  "ver" against "vcr" gains "VCR"). Where a line's readings
+  "ver" against "vcr" gains "VCR"). With `ROBO_ELISION_OFFERS` (on, Dutch books) a disputed
+  span's reading that opens a word on one mark and an elision ("’t", "‘t", "°t") after
+  punctuation or at the line's start gains the quote's mark and the elision's together
+  ("‘’t Is"; `elision_versions`), which no reader reads. Where a line's readings
   differ, clef picks from
   the crop and winnow (`ROBO_CHECK_MODEL`) from the sentence. The learned trust
   (`trust.py`, on by default) then fixes, keeps or asks, its substitution table

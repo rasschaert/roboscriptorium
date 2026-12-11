@@ -1,6 +1,7 @@
 import json
 
 import pymupdf
+import pytest
 
 from roboscriptorium import corrections, flags, hyphens, ocrcheck, ocrdoubts, pdf, readers
 from roboscriptorium.corrections import Corrections
@@ -1477,3 +1478,72 @@ def test_blanks_of_any_length_are_one_version():
     )
     assert [v for _, _, v in found] == [["____ branch"]]
     assert ocrcheck.merged_differences("the ___ branch", ["the ________ branch"]) == []
+
+
+@pytest.mark.parametrize(
+    ("line", "d0", "d1", "versions"),
+    [
+        ("de toestand van ’t werkvolk", 16, 18, ["‘t"]),  # an elision inside a sentence
+        ("zei hij: ‘’t Is juist", 9, 12, ["’t"]),  # both marks read already
+        ("zei hij: ‘Is juist", 9, 12, ["’Is"]),  # no elided word
+        ("de toestand van ’tijd", 16, 21, ["‘tijd"]),  # a word, not an elision
+    ],
+)
+def test_no_elision_offer_where_no_quote_opens_on_one(line, d0, d1, versions):
+    assert ocrcheck.elision_versions(line, d0, d1, versions) == []
+
+
+@pytest.mark.parametrize(
+    ("line", "d0", "d1", "versions", "offered"),
+    [
+        ("tussen: °t Is juist", 8, 10, ["‘t", "’t"], "‘’t"),
+        ("werd geroepen °t Is een liberaal", 14, 16, ["‘t"], "‘’t"),  # a glyph no text holds
+        ("’t Ging vlug.", 0, 2, ["'t"], "‘’t"),  # the line's start
+        ("schat.' 't Ging", 8, 10, ["t"], "''t"),  # straight marks stay straight
+        ("stemrecht… ‘s Morgens", 11, 13, ["’s"], "‘’s"),
+        ("hij zei: “t Is", 9, 11, ["“’t"], None),  # a double mark read with it already
+    ],
+)
+def test_an_elision_offer_sets_the_quote_and_the_elision_together(line, d0, d1, versions, offered):
+    got = ocrcheck.elision_versions(line, d0, d1, versions)
+    assert got == ([] if offered is None else [offered])
+
+
+def test_elision_offers_leave_the_judges_an_option():
+    line = "tussen: °t Is juist"
+    full = ["a", "b", "c", "d", "e", "f"][: len(ocrcheck.LETTERS) - 1]
+    assert ocrcheck.elision_versions(line, 8, 10, full) == []
+
+
+def test_the_ocr_check_puts_the_quote_and_elision_together_to_the_judges(tmp_path):
+    from types import SimpleNamespace
+
+    from roboscriptorium.roles import DecisionCache
+
+    path = tmp_path / "book.pdf"
+    doc = pymupdf.open()
+    doc.new_page(width=300, height=400).insert_text((20, 50), "hij zei: °t Is juist", fontsize=11)
+    doc.save(path)
+    pages = pdf.read_text_layer(path)
+    readings = {"glm": {SourceRef(1, 0): "hij zei: ’t Is juist"}}
+    judge = SimpleNamespace(
+        model="clef",
+        decide=lambda state, questions, image_png=None: {
+            "reading": SimpleNamespace(
+                value=sorted(questions["reading"]["criteria"])[-1], confidence=0.9
+            )
+        },
+    )
+
+    def run(offers: bool, name: str, lang: str = "nld"):
+        return ocrcheck.check(
+            path, pages, readings, lang, judge, judge, DecisionCache(tmp_path / name),
+            elision_offers=offers,
+        )  # fmt: skip
+
+    for plain in (run(False, "a.jsonl"), run(True, "eng.jsonl", "eng")):
+        assert len(plain) == 1 and not any("‘’" in o for o in plain[0].others)
+    found = run(True, "b.jsonl")
+    # The judges see both marks; no reading has them, so the arbiter decides.
+    assert "‘’" in found[0].others[-1]
+    assert found[0].votes["clef"] == found[0].others[-1]

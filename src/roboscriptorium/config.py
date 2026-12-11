@@ -77,6 +77,11 @@ class Settings:
     # read as punctuation; `speckmarks.py`). Decided by `offer_trust_model` (docs/decisions.md,
     # 2026-11-18 and 11-19).
     speck_doubts: bool = True
+    # A quote's opening mark and an elision's offered together ("‘’t Is") where a version of a
+    # disputed span keeps one of them or reads both as one glyph ("°t"):
+    # `ocrcheck.elision_versions`, Dutch books only (`ocrcheck.ELIDING`). Decided by
+    # `offer_trust_model` with the other offers.
+    elision_offers: bool = True
     # The judges' crops and the render judge's window stop at the line above's
     # descenders (`readers.own_span`): set tight, a padded crop holds them, and judges
     # took them for marks (Andere levens' "dië").
@@ -228,6 +233,7 @@ class Settings:
             accent_doubts=_flag("ROBO_ACCENT_DOUBTS", defaults.accent_doubts),
             nested_quote_doubts=_flag("ROBO_NESTED_QUOTES", defaults.nested_quote_doubts),
             speck_doubts=_flag("ROBO_SPECK_DOUBTS", defaults.speck_doubts),
+            elision_offers=_flag("ROBO_ELISION_OFFERS", defaults.elision_offers),
             crop_descent=_flag("ROBO_CROP_DESCENT", defaults.crop_descent),
             llama_url=os.environ.get("ROBO_LLAMA_URL", defaults.llama_url),
             fonts=os.environ.get("ROBO_FONTS", defaults.fonts),

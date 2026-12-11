@@ -269,10 +269,13 @@ def check(
     descent: float | None = None,
     marks=(),
     ask_only: frozenset[tuple[int, int]] | None = None,
+    elision_offers: bool = False,
 ) -> list[Suspect]:
     """Suspects where any other reading (by name) differs from the text layer, each with a
     decision, and with `lower_capitals` where small capitals may have been read in lower
-    case though no reading disputes it (`capitals_doubts`), and with each of `marks` where
+    case though no reading disputes it (`capitals_doubts`), with `elision_offers` a quote's
+    opening mark and an elision's set together where a version keeps one (`elision_versions`),
+    and with each of `marks` where
     the scan shows what every reading lacks: an accent over a word
     (`accentmarks.Marks.doubts`), a nested quotation's outer mark (`quotemarks.Nested`).
     `style` tells the vision
@@ -306,6 +309,7 @@ def check(
             marks,
             ask_only,
             judge=live.model,
+            elision_offers=elision_offers,
         )
     found = _check(
         *args,
@@ -319,6 +323,7 @@ def check(
         marks,
         ask_only,
         judge=judges[-1].model if judges else "",
+        elision_offers=elision_offers,
     )
     for offers in marks:
         offers.save()
@@ -370,6 +375,7 @@ def _check(
     marks=(),
     ask_only: frozenset[tuple[int, int]] | None = None,
     judge: str = "",
+    elision_offers: bool = False,
 ) -> list[Suspect]:
     """`check`'s pass over the book with the judges as given, `judge` the one answering
     anew; with the book's `descent`, each suspect's crop stops at the line above's
@@ -403,6 +409,11 @@ def _check(
                     page.lines[k + 1].text if k + 1 < len(page.lines) else "",
                 )
                 differences = merged_differences(ours, read, curly)
+                if elision_offers and lang[:2] in ELIDING:
+                    differences = [
+                        (d0, d1, [*vs, *elision_versions(ours, d0, d1, vs)])
+                        for d0, d1, vs in differences
+                    ]
                 if lower_capitals:
                     differences = [
                         (d0, d1, [*vs, *capitals_versions(ours[d0:d1], vs, counts)])
@@ -841,6 +852,57 @@ def capitals_doubts(
                              for p0, p1 in pieces]))  # fmt: skip
         taken = [*taken, (a0, a1)]
     return out
+
+
+# A quotation opening on an elided word, its mark and the elision's set tight ("‘’t Is",
+# "‘’s Morgens"): readers keep one of the two, or read both as one glyph ("°t", "©t").
+_ELIDED = re.compile(r"(?<!\S)(?P<marks>[‘’'`°©®“”\"]{1,2})(?P<word>[tksnm])\b")
+# Languages that open a word on an elision ("’t", "’k", "’s"): in English such a "’m" is
+# "I’m" with its I lost.
+ELIDING = ("nl",)
+# Glyphs no reading of plain text holds, so a word before them doesn't rule a quote out.
+_GLYPHS = set("°©®")
+
+
+def elision_versions(line: str, d0: int, d1: int, versions: list[str]) -> list[str]:
+    """More versions of the span `line[d0:d1]` the readings dispute: where the line, read
+    with the span or one of its `versions`, opens a word at the span on one mark and an
+    elided word ("’t", "‘t", "°t"), that span with the quote's mark and the elision's both
+    ("‘’t"; "“’t" where the mark read is double). Only where a quotation can open there:
+    at the line's start or after punctuation, or where the mark was read as a glyph no
+    text holds; "van ’t werkvolk" gets none. No more than the judges have options left for."""
+    head, tail = line[:d0], line[d1:]
+    seen = {_unturned(v) for v in (line[d0:d1], *versions)}
+    out: list[str] = []
+    for version in (line[d0:d1], *versions):
+        read = head + version + tail
+        for m in _ELIDED.finditer(read):
+            if m.end() <= d0 or m.start() > d0 + len(version):
+                continue
+            marks = m["marks"]
+            before = read[: m.start()].rstrip()
+            if before and before[-1].isalnum() and not _GLYPHS & set(marks):
+                continue
+            straight = all(c in "'`\"" for c in marks)
+            if marks[0] in '“”"':
+                both = marks[0] + ("'" if straight else "’")
+            else:
+                both = "''" if straight else "‘’"
+            if marks == both:
+                continue
+            whole = read[: m.start()] + both + read[m.start("word") :]
+            if not (whole.startswith(head) and whole.endswith(tail)):
+                continue
+            span = whole[d0 : len(whole) - len(tail)]
+            if _unturned(span) not in seen:
+                seen.add(_unturned(span))
+                out.append(span)
+    return out[: max(0, len(LETTERS) - 1 - len(versions))]
+
+
+def _unturned(text: str) -> str:
+    """`text` with its marks as straight ones: the build curls a straight mark later."""
+    return text.translate(str.maketrans("‘’`“”", "'''\"\""))
 
 
 def capitals_versions(ours: str, versions: list[str], words: Counter) -> list[str]:
