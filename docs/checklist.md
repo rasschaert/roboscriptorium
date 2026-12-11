@@ -34,15 +34,28 @@ last on 2026-11-24, so next by 2026-12-01).
 
 ## In flight
 
-- [ ] **Arbiter trees uncapped (`max_depth=4, max_iter=300, l2=5.0, max_features=0.8`)** (branch
-  `trust-trees`, worktree `../robo-trust-trees`, job 68, `work/runs/trust-trees.sh`): trains
-  `ocr-trust-deep.pkl` and `ocr-trust-offers-deep.pkl` on CPU (about 4–6 hours, resumable), then
-  warm `bench tuning` against `work/probes/baselines-latest/tuning.txt` (`ROBO_EXTRA_READERS=`).
-  If tuning gains, run `bench validation`, then merge and promote the models. Agent.
+- [ ] **The arbiter learns the judges' blind spots** (the user, 2026-12-10: "a smart way that
+  deals with these types of problem automatically"), each part on its own branch, held-out
+  scoring against the deeper trees first (jobs 79, 80, 82, no model): each judge's track
+  record by kind of change (`judge-records`), the book's own word counts (`book-words`), the
+  render judge's fits and difference-zone scores as numbers (`render-measures`). A part that
+  gains: its trust data rebuilt (parts 2 and 3 filled by the pipeline first), retrained,
+  tuning bench. Agent.
+- [ ] **The deeper trees' models into production, then fresh baselines** (taken 2026-12-10;
+  job 81 after the render bench). Agent.
 - [ ] **Qwen 4 as an extra reader: the full tuning bench** (on by default since 2026-12-08, the
   user's word, ahead of it): queued last, 203,438 lines for Qwen 4 (about 37 hours cold,
   resumable); then bench-diff against `work/probes/baselines-latest/tuning.txt` by its rescues
   first. Agent.
+- [ ] **Qwen 4 as the arbiter's own reader** (the user, 2026-12-10: "perhaps even with the
+  arbiter identifying in which specific cases qwen is weak, it could become a solvable
+  problem"): today its versions reach the arbiter as offers, with no column saying which
+  reader made them, so a version wrong the same way all through a book (the stop inside
+  the closing quote) splits the judges and gets asked. Give it a column like the line
+  readers' (`trust.READINGS`), rebuild the trust data with its readings (job 73 reads every
+  tuning book), retrain, and bench against the fresh baseline and against Qwen 4 as an
+  offer. Count Pieter Daens' 314 quote places by the judges' vote first (no model). Agent,
+  after job 73.
 - [ ] **The learned models retrained with the four new tuning books** (Heldere hemel, Vele
       hemels, The Illustrated Man twice; `bench.NOT_YET_LEARNED`): their trust data built,
       the arbiter, line-role and italic trees and hyphen decision trained, then
@@ -291,14 +304,14 @@ its own hidden layer (Stella's format), in `work/<name>/` with a `book.toml`.
 | Book | Directory | Pages (body) | Scan | Watch for | State |
 | --- | --- | --- | --- | --- | --- |
 | Marlen Haushofer, *Wij doden Stella* | `stella` | 76 (5–71) | 360 ppi | one continuous text, a sunk opening | done: read through by the user, no errors (2026-10-31) |
-| Mirko Bonné, *Hoe wij verdwijnen* (Querido 2011, tr. Elly Schippers) | `hoe-wij-verdwijnen` | 300 (9–295, by `init`) | IA Scribe | dedication (p. 9) and a Camus motto (p. 11) before the text | reviewed (2026-11-02); waits on the user's spot-check and read-through |
+| Mirko Bonné, *Hoe wij verdwijnen* (Querido 2011, tr. Elly Schippers) | `hoe-wij-verdwijnen` | 300 (9–295, by `init`) | IA Scribe | dedication (p. 9) and a Camus motto (p. 11) before the text | reviewed (2026-11-02); the user's spot-check done |
 | Louis Paul Boon, *Pieter Daens* (Singel Pockets 1997) | `pieter-daens` | 804 (7–787) | IA Scribe, Leeds library copy | six parts ("Boek een" … "Boek zes") and chapters headed by years; mottos (p. 7); a table of contents (pp. 11–12) left out; show-through read as text on pp. 8, 14; verse (p. 354); a sources list at the end | built; waits on the user's review (292 questions) |
 | Jan Lars Jensen, *Nervous System* (Icon Books UK 2007), the first English one | `nervous-system` | 296 (11–290, by `init`) | IA Scribe, 360 ppi, Milton Keynes library copy | a library label on the dedication page (p. 11); four part pages; small capitals (RCMP, TV, CBC); "A Note to Readers of the UK Edition" (pp. 285–288); a second scan of the same setting (US Carroll & Graf 2005, ABBYY layer) in `work/nervous-system--scan2/`, four PDF pages earlier, a few words localised | reviewed: every question answered (64 answers, 2026-11-10 and 22); 49 asked as the machine stood on 2026-11-23 |
 | Jane Gardam, *Going into a Dark House* (Abacus 1997 printing) | `going-into-a-dark-house` (scan in `work/candidates/incoming/`) | 196 | IA Scribe 5.2 | short stories: story titles as headings and as running heads, a contents page | built, 165 questions; not yet for review |
 | Clare Wigfall, *The Loudest Sound and Nothing* (Faber 2007) | `loudest-sound-and-nothing` (scans in `work/candidates/incoming/loudest-{1,2}/`) | 244 | built from scan 2 (IA Scribe 4.4, first printing); scan 1 (ABBYY layer, paperback 2008) the same setting at the same PDF pages, a witness | short stories; Blackpool's library label (PDF 7) | built, 136 questions; not yet for review |
 | Herman Brusselmans, *Ex-minnaar* (Ooievaar 1998, 6th printing) | `ex-minnaar` | 284 (7–279) | 360 ppi | motto on p. 7 (Leonard Cohen), set as an epigraph; drop cap; a poem on p. 50; blanked place names ("het __plein", `blank` in `book.toml`); an OmniPage OCR of the same scan beside it (`omnipage.pdf`, worse) | built 2026-10-16, questions sampled then; its review paused |
 | Herman Brusselmans, *De kus in de nacht* (Prometheus 2002) | `de-kus-in-de-nacht` | 620 (7–616) | 300 ppi, large pages | parts ("Deel een", "Proloog" on p. 7), small-capital openings | not built (~10 h cold) |
-| Emmanuel Carrère, *Andere levens dan het mijne* (De Arbeiderspers, tr. Floor Borsboom) | `andere-levens` | 248 (9–244) | 360 ppi | library copy; French names and accents | built; seven candidate misprints wait on the user |
+| Emmanuel Carrère, *Andere levens dan het mijne* (De Arbeiderspers, tr. Floor Borsboom) | `andere-levens` | 248 (9–244) | 360 ppi | library copy; French names and accents | built; the seven candidate misprints kept as printed (2026-11-14) |
 | Emmanuel Carrère, *Een Russische roman* (De Arbeiderspers, tr. Marianne Kaas) | `een-russische-roman` | 276 (7–271) | 360 ppi | library copy; seven parts, each a small number atop its own page, with pencil marks the layer reads as noise; lines lost inside text blocks (pp. 133, 175); p. 272 show-through only | on hold (the user, 2026-10-19) until pages 46, 47 and 259 are photographed from a library copy |
 
 For each book in turn: check its front and back matter and `body_pages`, build (cold
@@ -1018,6 +1031,8 @@ settled it. The numbers behind them are in [decisions.md](decisions.md) on the d
 
 ## Trust data, the judges and the arbiter
 
+- [x] 2026-12-10 Deeper arbiter trees (`max_depth=4, max_iter=300, l2=5, max_features=0.8`): tuning silent 885 → 860, validation 0.34 → 0.33 after review, no veto; taken
+- [x] 2026-12-10 The judges' blind spots reported after every trust-data rebuild (`experiments/blind_spots.py`)
 - [x] ~~2026-11-23 De vergelding's own arbiter~~: the 26-book arbiters, benched against production: +144 questions, silent level, De vergelding no better; not taken (decisions.md)
 - [x] ~~The arbiter asks where every judge and the layer agree~~ (2026-11-14, measured, no
       change: `experiments/probe_unanimous.py`): where all four vision judges agree they

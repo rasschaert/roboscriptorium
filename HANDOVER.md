@@ -5,9 +5,35 @@ user. Nothing else lives here (AGENTS.md says which file owns what; decisions.md
 result with its numbers, and git history every earlier version of this file). Rewrite it
 at the end of every session.
 
-**Session ended 2026-12-09 around 20:15 at the user's request.** Nothing runs; the queue
-holds the Qwen 4 tuning bench (job 65, stashed). Everything is committed and pushed, branch
-`trust-trees` included.
+**Pieter Daens is ready for the user's review** (338 questions). The accent cut is merged into
+main (2026-12-11, 10b587b); job 156 builds Daens with main and Ollama's address dead to prove
+the review starts from cached answers. Then the user runs `uv run roboscriptorium review work/pieter-daens`.
+
+**Session of 2026-12-11** (resumed 10:17 after the user's hard stop). Committed and pushed:
+`elision-quotes`, `dot-offers`, `render-band` (closed), `render-measures`. Queue:
+- the arbiters trained on the render measures (11:25); job 151 their tuning bench (gpu,
+  from 11:26), then job 152 the dropped-lines bench, job 153 Qwen 4's.
+  `queue.sh run`'s waiter now survives a pause.
+- job 154 done: the line-role trees' lines for the four new tuning books. With them in
+  training, other books' held-out scores fell (Metro 2033 body lines lost 1 → 146, against
+  an older run); job 157 (cpu) scores the same code with all, without the four, without
+  the Bantam scan (`work/probes/sorter-leave-out/`): Bantam's slice `9-97:1-8` holds "The
+  Fire Balloons" (pages 83–97), which the e-book lacks, labelled "other" (decisions.md).
+  Its line cache is cut to page 82 (the full one kept in `work/probes/sorter-leave-out/
+  bantam-pages-9-97.json`); job 159 scores that. **After job 153**: the bench slice to
+  `9-82:1-8` in `bench.py`, golden-notes' entry, then fresh baselines.
+- job 158 (light, no model): the dropped lines labelled again with a tolerant match
+  (`experiments/dropped_lines.py`, `in_print`) into `work/probes/dropped-lines-near`. The
+  exact match labelled real lines as junk (six Bantam dialogue lines, You're never weird's
+  modem noises). Read every flipped label, then retrain the decision
+  (`DROPPED_DATA=work/probes/dropped-lines-near`, the worktree's `train_dropped.py --save`)
+  before job 152 runs, and point `work/runs/dropped-lines-bench.sh` at the new model.
+- dot and elision offers: one retraining with them in the trust data, after the render
+  measures' bench (decisions.md).
+- Blind-spot report after every trust-data rebuild: `experiments/blind_spots.py`
+  (`work/probes/blind-spots/`). Open from it: small-capital acronyms the e-books spell in
+  lower case; clef and d3 dropping printed accents; golden-text deviations on Dolittle and
+  The Nature of a Crime.
 
 ## Where things stand (2026-12-09)
 
@@ -106,17 +132,24 @@ order:
 6. **The user's other books**, each rebuilt overnight, never during the user's day; with
    Qwen 4 on, a cold build costs about 0.5 s a line more (Pieter Daens' 24,322 lines took
    about 4 h 15 min of Qwen 4 reading). Those built before 2026-11-19 also pay a one-time
-   first pass of the accent and speck offers: Hoe wij verdwijnen (waits on the user's
-   read-through), Ex-minnaar, Andere levens (seven candidate misprints wait on the user),
-   De kus in de nacht. Een Russische roman is on hold for three photographed pages.
+   first pass of the accent and speck offers: Hoe wij verdwijnen, Ex-minnaar, Andere levens,
+   De kus in de nacht (the user's spot-check and the misprints are done, checklist). Een Russische roman is on hold for three photographed pages.
 7. **The learned models retrained with the four new tuning books** (`bench.NOT_YET_LEARNED`;
    checklist): until then the bench scores them with the full models.
 8. **Heldere hemel's headings**: the build finds 2 of 8 (checklist).
 
 ## Waits on the user
 
-- Pieter Daens' rebuild without Qwen 4 (thread 1): parked until the user says to run it; the
-  review follows it.
+- Pieter Daens' review: the rebuild without Qwen 4, with the deeper trees, runs (job 90, done, the
+  user's word 2026-12-10, `work/runs/pieter-daens-noqwen4.sh`); its questions are sampled at
+  its end. If the render fixes (job 94) are taken, a warm rebuild with them comes before the
+  user reviews: they change this book's stop-and-quote questions.
+  Built 15:08 with 338 questions; read: 31 are a plain "i" offered an acute by the typeface's
+  dot. Branch `accent-book-cut`: the 1% cut identical on both benches (merge it: fewer judge
+  calls); a margin that removed the 31 made three silent errors on tuning, not taken
+  (decisions.md). The 31 stay: part 1 (each judge's record) held out showed no gain
+  (decisions.md). The review waits for the render rework and dot offers benches (jobs 135, 136):
+  if either is taken, Daens is rebuilt warm with it and sampled again; then the user reviews.
 - Golden pairs: none needed. If one comes up, a second poor scan with its publisher's
   e-book would let poor scans validate too (none does yet).
 - Disk housekeeping (checklist, **user**: disk).

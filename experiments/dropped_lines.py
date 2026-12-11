@@ -1,0 +1,139 @@
+"""The lines the line-role trees drop, read again: labelled data for a decision that brings a
+real line back. On a poor scan tesseract pads short dialogue lines with junk from the page's
+edge ('Then I said, "Yes." Re') and the trees drop them as print noise; glm-ocr reads them
+clean (the Bantam scan, decisions.md 2026-12-10).
+
+For each golden slice (tuning and validation, never a first look): a warm build (Ollama's
+address dead, so nothing but cached answers), every line the trees mark artifact that holds a
+letter read by glm-ocr (cached in the book's `stages/dropped-reading.json`), and labelled 1 where
+that reading stands in the reference between the neighbouring kept lines' reference words: exactly,
+or for a reading of NEAR_LETTERS letters or more, a passage there scoring NEAR or more (a misread
+letter or a run of repeated letters counted differently still leaves a real line).
+
+    uv run python experiments/dropped_lines.py [<book> …]
+
+Writes `work/probes/dropped-lines/<book>.json` (`DROPPED_OUT` names another folder), one row per
+dropped line, with the reference window it was labelled against. DROPPED_BOOKS names
+another folder holding the books (a copy, where a run in flight reads the books' caches).
+# resumes: a book's rows are written when it ends, its readings saved every few lines; a stop loses the book's build (minutes, warm)
+# models: glm-ocr:bf16
+"""
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+from rapidfuzz import fuzz
+
+from roboscriptorium import bench, errata, pipeline, readers
+from roboscriptorium.book import Book
+from roboscriptorium.config import Settings
+from roboscriptorium.disagreements import patch
+from roboscriptorium.files import write_atomic
+from roboscriptorium.golden import scoring
+from roboscriptorium.golden.align import align
+from roboscriptorium.golden.manifest import Golden
+from roboscriptorium.golden.reference import load_chapters
+from roboscriptorium.ir import SourceRef
+
+OUT = Path(os.environ.get("DROPPED_OUT", "work/probes/dropped-lines"))
+LIVE = os.environ.get("PROBE_OLLAMA", "http://127.0.0.1:11434")
+# Reference characters searched past either neighbour: the aligner's words can sit a little off.
+SLACK = 300
+# A reading this long that matches a passage of its window this closely (rapidfuzz's partial
+# ratio, 0–100) is the print's line read with a slip.
+NEAR_LETTERS = 8
+NEAR = 88
+
+
+def norm(text: str) -> str:
+    text = text.lower().replace("’", "").replace("'", "")
+    return re.sub(r"\s+", " ", re.sub(r"[^\w ]", " ", text)).strip()
+
+
+def in_print(said: str, window: str) -> bool:
+    """Whether a normalised reading stands in its window of the normalised reference."""
+    letters = len(said.replace(" ", ""))
+    if letters < 2:
+        return False
+    if said in window:
+        return True
+    return letters >= NEAR_LETTERS and fuzz.partial_ratio(said, window) >= NEAR
+
+
+def book_rows(spec: str) -> list[dict]:
+    name, pages, chapters = (spec.split(":") + ["", ""])[:3]
+    book = Book.load(Path(os.environ.get("DROPPED_BOOKS", "work")) / name)
+    settings = Settings.from_env()
+    stages = pipeline.run(book, pages=scoring.page_range(pages or None), settings=settings)
+    roles = stages.model_roles or {}
+    dropped = {
+        SourceRef(p.number, i)
+        for p in stages.pages
+        for i, ln in enumerate(p.lines)
+        if (r := roles.get(SourceRef(p.number, i))) is not None
+        and r.role == "artifact"
+        and any(c.isalpha() for c in ln.text)
+    }
+    if not dropped:
+        return []
+    read = readers.line_readings(
+        book.source, stages.pages, dropped, settings.ocr_model, LIVE,
+        book.stages / "dropped-reading.json",
+    )  # fmt: skip
+    reference = errata.as_printed(
+        load_chapters(Golden.load(book.golden).text_dir),
+        errata.printed_only(errata.load(book.root)),
+    )
+    if span := scoring.page_range(chapters or None):
+        reference = reference[span[0] - 1 : span[1]]
+    reference, _ = patch(reference, scoring.verdicts(book))
+    truth = align(stages.pages, reference)
+    text = norm(" ".join(c.heading + " " + " ".join(c.paragraphs) for c in reference))
+    order = [SourceRef(p.number, i) for p in stages.pages for i in range(len(p.lines))]
+    kept = [
+        k for k, ref in enumerate(order)
+        if ref not in dropped and (t := truth.get(ref)) is not None and t.truth.strip()
+    ]  # fmt: skip
+    rows = []
+    for k, ref in enumerate(order):
+        if ref not in dropped:
+            continue
+        before = next((j for j in reversed(kept) if j < k), None)
+        after = next((j for j in kept if j > k), None)
+        lo, hi = 0, len(text)
+        if before is not None:
+            at = text.find(norm(truth[order[before]].truth))
+            lo = max(0, at - SLACK) if at >= 0 else 0
+        if after is not None:
+            at = text.find(norm(truth[order[after]].truth), lo)
+            hi = min(len(text), at + len(norm(truth[order[after]].truth)) + SLACK) if at >= 0 else hi
+        reading = read.get(ref, "")
+        said = norm(reading)
+        page = next(p for p in stages.pages if p.number == ref.page)
+        line = page.lines[ref.line]
+        role = roles[ref]
+        rows.append({
+            "page": ref.page, "line": ref.line, "lines": len(page.lines),
+            "x0": line.x0, "x1": line.x1, "y0": line.y0, "y1": line.y1,
+            "width": page.width, "height": page.height,
+            "layer": line.text, "reading": reading, "p_body": role.p_body, "rule": role.rule,
+            "window": [lo, hi], "label": int(in_print(said, text[lo:hi])),
+        })  # fmt: skip
+    return rows
+
+
+if __name__ == "__main__":
+    specs = [*bench.SETS["tuning"], *bench.SETS["validation"]]
+    wanted = set(sys.argv[1:])
+    OUT.mkdir(parents=True, exist_ok=True)
+    for spec in specs:
+        name = spec.split(":")[0]
+        out = OUT / f"{name}.json"
+        if (wanted and name not in wanted) or out.exists():
+            continue
+        rows = book_rows(spec)
+        write_atomic(out, json.dumps(rows, ensure_ascii=False))
+        print(f"{name}: {len(rows)} dropped, {sum(r['label'] for r in rows)} in the print", flush=True)

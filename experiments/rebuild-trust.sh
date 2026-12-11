@@ -63,6 +63,8 @@ if (( failed )); then
   print "$(date '+%F %H:%M') stopped: a book failed, no training" >> $progress
   exit 1
 fi
+# Each judge's blind spots on the new data (work/probes/blind-spots/<data>.md), seconds.
+uv run python experiments/blind_spots.py $data >> $progress 2>&1
 experiments/timed.sh "train arbiter after the rebuild" 0 $runs/train.log \
   env PYTHONPATH=experiments uv run python experiments/train_ocr_trust.py --save
 code=$?
