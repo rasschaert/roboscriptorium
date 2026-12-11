@@ -15,8 +15,11 @@ at the end of every session.
   Merged into main (9dfbfc6). Job 164 `work/runs/promote-render-measures.sh` (models,
   baselines, Pieter Daens rebuilt and resampled) after the dropped-lines bench; job 165
   Qwen 4's tuning bench after it. The user's review waits for that rebuild.
-- job 163: the dropped-lines bench (retrained decision, `dropped-lines-near.pkl`, against
-  `tuning-20261210T133301`).
+- dropped-lines bench WORSE as it stood (decisions.md): labels relabelled against body text
+  only (jobs 166–167, `work/probes/dropped-lines-body`); then retrain (`DROPPED_DATA=work/probes/
+  dropped-lines-body`, `train_dropped.py --save work/models/dropped-lines-body.pkl`), bench the
+  branch (main merged in) against the new baseline, then Qwen 4's tuning bench
+  (`work/runs/bench-qwen4-tuning.sh`, taken out of the queue to wait for it).
   `queue.sh run`'s waiter now survives a pause.
 - job 154 done: the line-role trees' lines for the four new tuning books. With them in
   training, other books' held-out scores fell (Metro 2033 body lines lost 1 → 146, against

@@ -41,7 +41,10 @@ from roboscriptorium.ir import SourceRef
 OUT = Path(os.environ.get("DROPPED_OUT", "work/probes/dropped-lines"))
 LIVE = os.environ.get("PROBE_OLLAMA", "http://127.0.0.1:11434")
 # Reference characters searched past either neighbour: the aligner's words can sit a little off.
+# Between two neighbours both found, only a little past them, so a caption quoting a sentence a
+# paragraph away is not taken for the line between them.
 SLACK = 300
+TIGHT = 40
 # A reading this long that matches a passage of its window this closely (rapidfuzz's partial
 # ratio, 0–100) is the print's line read with a slip.
 NEAR_LETTERS = 8
@@ -93,30 +96,43 @@ def book_rows(spec: str) -> list[dict]:
         reference = reference[span[0] - 1 : span[1]]
     reference, _ = patch(reference, scoring.verdicts(book))
     truth = align(stages.pages, reference)
-    text = norm(" ".join(c.heading + " " + " ".join(c.paragraphs) for c in reference))
+    # The reference in reading order, and the same with its headings masked: a dropped line
+    # counts as print only where the paragraphs hold it, so a heading or a running head the
+    # trees dropped stays out (it is no body line to bring back).
+    pieces = []
+    for c in reference:
+        pieces += [(norm(c.heading), True), (norm(" ".join(c.paragraphs)), False)]
+    pieces = [(s, h) for s, h in pieces if s]
+    text = " ".join(s for s, _ in pieces)
+    body = " ".join("#" * len(s) if h else s for s, h in pieces)
     order = [SourceRef(p.number, i) for p in stages.pages for i in range(len(p.lines))]
     kept = [
         k for k, ref in enumerate(order)
         if ref not in dropped and (t := truth.get(ref)) is not None and t.truth.strip()
     ]  # fmt: skip
+    # Each kept line's place in the reference, sought in reading order from the last one found,
+    # so a short line ("Yes.") is not taken for its first appearance in the book.
+    found: dict[int, tuple[int, int]] = {}
+    cursor = 0
+    for j in kept:
+        want = norm(truth[order[j]].truth)
+        at = text.find(want, cursor) if want else -1
+        if at >= 0:
+            found[j] = (at, at + len(want))
+            cursor = at
     rows = []
     for k, ref in enumerate(order):
         if ref not in dropped:
             continue
-        before = next((j for j in reversed(kept) if j < k), None)
-        after = next((j for j in kept if j > k), None)
-        lo, hi = 0, len(text)
-        pinned = 0
-        if before is not None:
-            at = text.find(norm(truth[order[before]].truth))
-            lo = max(0, at - SLACK) if at >= 0 else 0
-            pinned += at >= 0
-        if after is not None:
-            at = text.find(norm(truth[order[after]].truth), lo)
-            hi = (
-                min(len(text), at + len(norm(truth[order[after]].truth)) + SLACK) if at >= 0 else hi
-            )
-            pinned += at >= 0
+        before = next((j for j in reversed(kept) if j < k and j in found), None)
+        after = next((j for j in kept if j > k and j in found), None)
+        pinned = before is not None and after is not None and found[before][1] <= found[after][0]
+        if pinned:
+            lo = max(0, found[before][1] - TIGHT)
+            hi = min(len(text), found[after][0] + TIGHT)
+        else:
+            lo = max(0, found[before][0] - SLACK) if before is not None else 0
+            hi = min(len(text), found[after][1] + SLACK) if after is not None else len(text)
         reading = read.get(ref, "")
         said = norm(reading)
         page = next(p for p in stages.pages if p.number == ref.page)
@@ -127,8 +143,8 @@ def book_rows(spec: str) -> list[dict]:
             "x0": line.x0, "x1": line.x1, "y0": line.y0, "y1": line.y1,
             "width": page.width, "height": page.height,
             "layer": line.text, "reading": reading, "p_body": role.p_body, "rule": role.rule,
-            "window": [lo, hi], "pinned": pinned == 2,
-            "label": int(in_print(said, text[lo:hi], pinned == 2)),
+            "window": [lo, hi], "pinned": pinned,
+            "label": int(in_print(said, body[lo:hi], pinned)),
         })  # fmt: skip
     return rows
 
