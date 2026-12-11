@@ -5,32 +5,27 @@ user. Nothing else lives here (AGENTS.md says which file owns what; decisions.md
 result with its numbers, and git history every earlier version of this file). Rewrite it
 at the end of every session.
 
-**Hard stop 2026-12-11 07:30 until the user says continue** (the user, 2026-12-10): screen `stop-0730` freezes every run (`experiments/pause.py`) and pauses the queue; continue with `uv run python experiments/pause.py resume` and `pueue start -g gpu -g cpu`.
+**Pieter Daens is ready for the user's review** (338 questions). The accent cut is merged into
+main (2026-12-11, 10b587b); job 156 builds Daens with main and Ollama's address dead to prove
+the review starts from cached answers. Then the user runs `uv run roboscriptorium review work/pieter-daens`.
 
-**Pieter Daens is ready for the user's review** (338 questions; nothing benched tonight changes it). Before it: merge `accent-book-cut` (the 1% accent cut, identical on both benches) into main once commits sign, or the review's build asks the judges about some 4,600 accent offers first. Then the user runs `uv run roboscriptorium review work/pieter-daens`.
-
-**Session of 2026-12-10 in progress.** Edge crops and the deeper arbiter trees merged
-(trees: tuning and validation read, decisions.md). Queue:
-- job 94 done: the three render fixes NO CHANGE, not taken (decisions.md); reworked (a comma
-  tucked only, FITS 16), WORSE (the ellipsis drawing); third form NO CHANGE, every rescue of an asked error, about seven silent words lost on the Bantam scan by the line band: not taken, branch `render-band` closed (decisions.md); elision offers (branch `elision-quotes`) NO CHANGE: the vision judges can't see the two marks, the arbiter has no labels for the offer; retest once the arbiter reads the render measures or is retrained on data with these offers (decisions.md).
-- dot offers: both forms not taken; offers hand their suspects to the offer arbiter, which decides punctuation worse (decisions.md). With the elision offers: one retraining with them in the trust data, after part 2.: the dot offers (branch `dot-offers`, `ROBO_DOT_OFFERS`):
-  a whole ellipsis offered where a disputed span's line holds two stops. On tuning's baseline
-  about 46 asked and 10 silent errors are an ellipsis with dots lost, and Pieter Daens has 70
-  dot questions. Read by its rescues first. Was: the three render fixes on tuning from `../robo-render-band` (line
-  band, ellipsis as stops, quote-order tuck), against the shallow-tree baseline
-  `tuning-20261210T062048` (`work/runs/render-fixes-tuning-live.sh`; job 78 ran with a dead
-  port and failed seven books: the fixes change where a second vision judge is asked). Read by bench-diff, rescues first; if taken: its validation
-  bench, then merge `render-band` (it holds `render-quote-order` too).
-- job 104 (done): the deeper trees' models into production
-  (`work/runs/promote-deep-trees.sh`; shallow ones kept in
-  `work/models/ocr-trust-backup-20261210/`), then fresh baselines (`work/runs/baselines.sh`).
-  Qwen 4's tuning bench (`work/runs/bench-qwen4-tuning.sh`) runs last tonight (job 153), and so
-  does the accent cut's (job 105, branch `accent-book-cut`).
-- held-out scorings of the three arbiter parts done: part 1 (judges' records) and part 3 (book words) noise; part 2 (render measures) leans better (22 → 17 silent at the rule's questions), held with main's render judge (22 → 18); built into the build on `render-measures` (FITS 18); both arbiters training on measured data (job 150, cpu), then its tuning bench (job 151, gpu, after the dropped-line reads and the training), then the dropped-lines bench (152), then Qwen 4's (153). Validation only if tuning gains (decisions.md).
-- dropped lines: reads done on 35 books; the decision trained (tuning held out: 64 lines back right, 28 wrong, 103 missed; decisions.md), saved `work/models/dropped-lines.pkl`; its tuning bench job 152 (gpu, after 151). Check You're never weird's labels before validation reads it.
-- job 148 (cpu, after 146, no model): the line-role trees' lines for the four new tuning books
-  and held-out scores. The Bantam scan's trees drop 141 short dialogue lines with a junk tail
-  (decisions.md); next, train with them, and try the readers' reading as a feature.
+**Session of 2026-12-11** (resumed 10:17 after the user's hard stop). Committed and pushed:
+`elision-quotes`, `dot-offers`, `render-band` (closed), `render-measures`. Queue:
+- job 150 (light): waits for the arbiters' training on the render measures (screen
+  `robo-render-measures-train`, started by the old job 150, whose waiter the pause ended).
+  Then job 151 its tuning bench (gpu), job 152 the dropped-lines bench, job 153 Qwen 4's.
+  `queue.sh run`'s waiter now survives a pause.
+- job 154 (gpu): the line-role trees' lines for the four new tuning books and held-out
+  scores; it asks Shisa DE-1 live (the trees-off build meets page turns the scene question
+  never saw). Next: train with them, and try the readers' reading as a feature.
+- job 155 (gpu): the dropped lines labelled again with a tolerant match
+  (`experiments/dropped_lines.py`, `in_print`) into `work/probes/dropped-lines-near`. The
+  exact match labelled real lines as junk (six Bantam dialogue lines, You're never weird's
+  modem noises). Read every flipped label, then retrain the decision
+  (`DROPPED_DATA=work/probes/dropped-lines-near`, the worktree's `train_dropped.py --save`)
+  before job 152 runs, and point `work/runs/dropped-lines-bench.sh` at the new model.
+- dot and elision offers: one retraining with them in the trust data, after the render
+  measures' bench (decisions.md).
 - Blind-spot report after every trust-data rebuild: `experiments/blind_spots.py`
   (`work/probes/blind-spots/`). Open from it: small-capital acronyms the e-books spell in
   lower case; clef and d3 dropping printed accents; golden-text deviations on Dolittle and

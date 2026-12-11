@@ -6,11 +6,14 @@ clean (the Bantam scan, decisions.md 2026-12-10).
 For each golden slice (tuning and validation, never a first look): a warm build (Ollama's
 address dead, so nothing but cached answers), every line the trees mark artifact that holds a
 letter read by glm-ocr (cached in the book's `stages/dropped-reading.json`), and labelled 1 where
-that reading stands in the reference between the neighbouring kept lines' reference words.
+that reading stands in the reference between the neighbouring kept lines' reference words: exactly,
+or for a reading of NEAR_LETTERS letters or more, a passage there scoring NEAR or more (a misread
+letter or a run of repeated letters counted differently still leaves a real line).
 
     uv run python experiments/dropped_lines.py [<book> …]
 
-Writes `work/probes/dropped-lines/<book>.json`, one row per dropped line. DROPPED_BOOKS names
+Writes `work/probes/dropped-lines/<book>.json` (`DROPPED_OUT` names another folder), one row per
+dropped line, with the reference window it was labelled against. DROPPED_BOOKS names
 another folder holding the books (a copy, where a run in flight reads the books' caches).
 # resumes: a book's rows are written when it ends, its readings saved every few lines; a stop loses the book's build (minutes, warm)
 # models: glm-ocr:bf16
@@ -21,6 +24,8 @@ import os
 import re
 import sys
 from pathlib import Path
+
+from rapidfuzz import fuzz
 
 from roboscriptorium import bench, errata, pipeline, readers
 from roboscriptorium.book import Book
@@ -33,15 +38,29 @@ from roboscriptorium.golden.manifest import Golden
 from roboscriptorium.golden.reference import load_chapters
 from roboscriptorium.ir import SourceRef
 
-OUT = Path("work/probes/dropped-lines")
+OUT = Path(os.environ.get("DROPPED_OUT", "work/probes/dropped-lines"))
 LIVE = os.environ.get("PROBE_OLLAMA", "http://127.0.0.1:11434")
 # Reference characters searched past either neighbour: the aligner's words can sit a little off.
 SLACK = 300
+# A reading this long that matches a passage of its window this closely (rapidfuzz's partial
+# ratio, 0–100) is the print's line read with a slip.
+NEAR_LETTERS = 8
+NEAR = 88
 
 
 def norm(text: str) -> str:
     text = text.lower().replace("’", "").replace("'", "")
     return re.sub(r"\s+", " ", re.sub(r"[^\w ]", " ", text)).strip()
+
+
+def in_print(said: str, window: str) -> bool:
+    """Whether a normalised reading stands in its window of the normalised reference."""
+    letters = len(said.replace(" ", ""))
+    if letters < 2:
+        return False
+    if said in window:
+        return True
+    return letters >= NEAR_LETTERS and fuzz.partial_ratio(said, window) >= NEAR
 
 
 def book_rows(spec: str) -> list[dict]:
@@ -101,7 +120,7 @@ def book_rows(spec: str) -> list[dict]:
             "x0": line.x0, "x1": line.x1, "y0": line.y0, "y1": line.y1,
             "width": page.width, "height": page.height,
             "layer": line.text, "reading": reading, "p_body": role.p_body, "rule": role.rule,
-            "label": int(len(said.replace(" ", "")) >= 2 and said in text[lo:hi]),
+            "window": [lo, hi], "label": int(in_print(said, text[lo:hi])),
         })  # fmt: skip
     return rows
 
