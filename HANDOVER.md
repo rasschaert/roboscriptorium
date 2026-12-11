@@ -15,11 +15,12 @@ at the end of every session.
   Merged into main (9dfbfc6). Job 164 `work/runs/promote-render-measures.sh` (models,
   baselines, Pieter Daens rebuilt and resampled) after the dropped-lines bench; job 165
   Qwen 4's tuning bench after it. The user's review waits for that rebuild.
-- dropped lines parked (decisions.md, 2026-12-11): held out 21 right against 31 wrong on clean
-  labels; the cause goes to the line-role trees. Job 181: trees retrained with Bantam to page 82
-  and the four new books (`work/models/line-roles-bantam82*.pkl`, nothing in production), then a
-  tuning bench with them (`ROBO_SORTER_MODEL`). Read Bantam's dialogue lines first. Then job 182,
-  Qwen 4's tuning bench, overnight.
+- dropped lines parked, the trees retrained with Bantam to page 82 not taken (decisions.md):
+  neither brings back Bantam's lost dialogue. Job 182, Qwen 4's tuning bench, runs overnight:
+  read it without Bantam's pages 83-97 ("The Fire Balloons", not in the e-book: one row of
+  5,897 words decides a bench there). Next: Bantam's slice to 9-82 in `bench.py` (a worktree
+  while a bench runs) and fresh baselines; then why Dolittle's drawn-initial questions go
+  silent whenever line roles change.
 - the battery guard said "continued" at 20:08 but the bench's processes stayed stopped until
   `kill -CONT` by hand: check `priority.guard`'s continue the next time it holds (decisions.md).
 - screened today, none taken (models.md): pplx-decider-flash v1.3 (the 27B v1.3 is downloaded,
