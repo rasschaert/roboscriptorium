@@ -1811,3 +1811,12 @@ pages an hour to 113 over a stretch only partly in Low Power Mode (2026-10-14).
 | 2026-12-11 | held-out arbiter scoring, render-measures as main draws | 0 | 23 | 0 |
 | 2026-12-11 | train arbiter, render measures (base) | 0 | 161 | 0 |
 | 2026-12-11 | line-role lines for the four new tuning books, held-out scores | 0 | 1 | 1 |
+| 2026-12-11 | line-role lines for the four new tuning books, held-out scores | 0 | 13 | 0 |
+| 2026-12-11 | Pieter Daens warm build check (main, accent cut merged) | 0 | 14 | 0 |
+| 2026-12-11 | train arbiter, render measures (offers) | 0 | 350 | 0 |
+| 2026-12-11 | line-role held-out scores, left out: all | 0 | 3 | 0 |
+| 2026-12-11 | line-role held-out scores, left out: four | 0 | 2 | 0 |
+| 2026-12-11 | line-role held-out scores, left out: bantam | 0 | 3 | 0 |
+| 2026-12-11 | bench tuning, arbiters reading the render measures (FITS 18) | 0 | 35 | 0 |
+| 2026-12-11 | line-role held-out scores, left out: bantam82 | 0 | 3 | 0 |
+| 2026-12-11 | bench validation, arbiters reading the render measures (FITS 18) | 0 | 8 | 0 |

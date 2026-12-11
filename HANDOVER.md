@@ -12,11 +12,11 @@ at the end of every session.
 **Session of 2026-12-11** (resumed 10:17 after the user's hard stop). Committed and pushed:
 `elision-quotes`, `dot-offers`, `render-band` (closed), `render-measures`. Queue:
 - the arbiters reading the render measures: tuning gained, validation no veto (decisions.md).
-  `render-measures` has main merged in (tests pass; the merge commit waits on signing). Then:
-  merge it into main and queue `work/runs/promote-render-measures.sh` (models, baselines,
-  Pieter Daens rebuilt and resampled). The user's review waits for that rebuild.
+  Merged into main (9dfbfc6). Job 164 `work/runs/promote-render-measures.sh` (models,
+  baselines, Pieter Daens rebuilt and resampled) after the dropped-lines bench; job 165
+  Qwen 4's tuning bench after it. The user's review waits for that rebuild.
 - job 163: the dropped-lines bench (retrained decision, `dropped-lines-near.pkl`, against
-  `tuning-20261210T133301`); job 164 Qwen 4's tuning bench after it.
+  `tuning-20261210T133301`).
   `queue.sh run`'s waiter now survives a pause.
 - job 154 done: the line-role trees' lines for the four new tuning books. With them in
   training, other books' held-out scores fell (Metro 2033 body lines lost 1 → 146, against
