@@ -1727,7 +1727,8 @@ breaks. Transcribing the crop and comparing in code caught 9 of 9 slips there wi
 3 false alarms in 58; the readings every question already carries are the same
 comparison without a model call. So before an answer is saved (`review.doubtful`): a
 line typed for a question with readings must match one of them, letter for letter
-but for quote glyphs and spacing, and an answer with a straight quote where the
+but for quote glyphs, spacing and a line-end hyphen (typed joined, as the book sets
+the word, or kept), and an answer with a straight quote where the
 book's line or readings set curly ones is a slip no model is needed for. The page
 says why once and saves on the second Save; the warned answer is logged beside the
 answers (`review/warnings.jsonl`), so the slip-rate review measures slips before and

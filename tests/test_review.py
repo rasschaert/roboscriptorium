@@ -344,6 +344,31 @@ def test_readings_differing_only_in_a_double_quote_set_as_two_singles_are_one_op
     assert got[0]["text"] == line.format("“Een nachtwaker’’!’")
 
 
+def test_an_answer_over_a_line_end_hyphen_matches_its_reading_joined_or_kept():
+    line = "men zei inderdaad “‘meester-\nknecht, want men"
+    right = "men zei inderdaad ‘meester-\nknecht’, want men"
+    readings = [{"text": line, "votes": ["text layer"]}, {"text": right, "votes": ["clef:27b"]}]
+    # The reviewer types the word whole, as the book will set it, or keeps its hyphen.
+    assert (
+        review.doubtful(line, readings, "text", "men zei inderdaad ‘meesterknecht’, want men") == ""
+    )
+    assert (
+        review.doubtful(line, readings, "text", "men zei inderdaad ‘meester-knecht’, want men")
+        == ""
+    )
+    assert (
+        review.doubtful(line, readings, "text", "men zei inderdaad ‘meester-\nknecht’, want men")
+        == ""
+    )
+    # Counterexamples: a letter or a mark no reading has is still a stranger, joined or not.
+    assert "none of the readings" in review.doubtful(
+        line, readings, "text", "men zei inderdaad ‘meesterknocht’, want men"
+    )
+    assert "none of the readings" in review.doubtful(
+        line, readings, "text", "men zei inderdaad ‘meesterknecht’; want men"
+    )
+
+
 def test_readings_differing_at_separate_places_offer_every_combination_and_accept_them():
     a = "Paganini: “Ga jij nu"
     b = "Paganini: ‘Gajij nu"

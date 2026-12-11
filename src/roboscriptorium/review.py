@@ -399,6 +399,12 @@ def _fold(text: str) -> str:
     return " ".join(unicodedata.normalize("NFC", text).translate(_STRAIGHT).split())
 
 
+def _over_line_ends(text: str) -> tuple[str, ...]:
+    """A reading as the reviewer may type it across a line-end hyphen: as read, the word
+    joined (as the book sets a broken word), or its hyphen kept (a compound)."""
+    return text, text.replace("-\n", ""), text.replace("-\n", "-")
+
+
 def combinations(texts: list[str], limit: int) -> list[str]:
     """Every line the readings make between them, place by place: where they differ at
     separate places, one reading's version at one place and another's at the next
@@ -460,8 +466,8 @@ def doubtful(line: str, readings: list[dict], action: str, text: str | None) -> 
     A reviewer's typed answer is wrong about one time in eight (`quality.slip_rates`),
     so a line typed for a question with readings (one, where only the read model read a
     heading or a missing line) must match one of them, or a line they make between them
-    (`combinations`), letter for letter but for quote glyphs and
-    spacing; and an answer with a straight quote where
+    (`combinations`), letter for letter but for quote glyphs, spacing and a line-end
+    hyphen (`_over_line_ends`); and an answer with a straight quote where
     the book's line or readings use curly ones is a typing slip no model is needed for.
     """
     if text is None or action not in ("text", "heading", "caption"):
@@ -473,7 +479,7 @@ def doubtful(line: str, readings: list[dict], action: str, text: str | None) -> 
     if not texts:
         return ""
     made = combinations(texts, COMBINATIONS_CHECKED) or texts
-    if _fold(text) not in {_fold(t) for t in made}:
+    if _fold(text) not in {_fold(v) for t in made for v in _over_line_ends(t)}:
         return "That matches none of the readings of this line. Check the scan once more."
     return ""
 
