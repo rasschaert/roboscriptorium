@@ -22,8 +22,8 @@ def main() -> None:
         shutil.copytree(Path("work") / book, copy, symlinks=True)
     real = flags.capital_openings
 
-    def logged(pages, roles, known):
-        out = real(pages, roles, known)
+    def logged(pages, roles, known, layout=None):
+        out = real(pages, roles, known, layout)
         openings = [
             (page.number, flags._first_word(page.lines[i].text))
             for page in pages
