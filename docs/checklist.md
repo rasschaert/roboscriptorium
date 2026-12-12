@@ -380,6 +380,13 @@ difference (`experiments/rebuild_diff.py`). No full read-throughs soon beyond St
 
 ## Headings and line roles
 
+- [ ] **Lost drawn initials decided on the scan, not the 80% rule** (agent, half a day, no
+      model; 2026-12-12). `flags.capital_openings` takes a book for one that opens in capitals
+      when the word list knows 80% of its openings' first words; Dolittle sits at 77% and 83%
+      as line roles shift, so its seven lost-initial questions come and go (decisions.md,
+      2026-12-12). Measure each section opening on the scan (ink left of its first lines, the
+      indent a drawn initial leaves) for every golden book, label from the references, train
+      the decision, bench it in the rule's place.
 - [ ] Heading errors left on tuning, about twenty (low; `experiments/heading_misses.py`
       lists them by book). Each is one book's case, so they are mended only where one
       cause covers several or the trees can learn it, not by a rule a book: drawn part
