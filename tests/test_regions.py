@@ -3,6 +3,7 @@ import pymupdf
 from roboscriptorium import corrections, flags
 from roboscriptorium.corrections import Corrections
 from roboscriptorium.ir import SourceRef
+from roboscriptorium.layout import Region
 from roboscriptorium.pdf import Line, PageText
 from roboscriptorium.roles import LineRole
 
@@ -483,7 +484,7 @@ def test_lines_in_a_table_the_layout_model_is_sure_of_are_asked_about():
     assert not [f for f in flags.find([page], {}, {11: [unsure]}) if "table" in f.reasons]
 
 
-def _openings(words: list[str]) -> tuple[list[PageText], dict]:
+def _openings(words: list[str], picture: bool = False) -> tuple[list[PageText], dict, dict]:
     from roboscriptorium.roles import LineRole
 
     pages, roles = [], {}
@@ -495,22 +496,49 @@ def _openings(words: list[str]) -> tuple[list[PageText], dict]:
         pages.append(PageText(n, 378, 624, lines))
         roles[SourceRef(n, 0)] = LineRole("chapter_heading", 0.9, 0.0, "")
         roles[SourceRef(n, 1)] = LineRole("body", 0.9, 0.9, "")
-    return pages, roles
+    # The spotter's mark: beside the opening's first line, or apart in the page's foot.
+    at = (4, 110, 38, 170) if picture else (40, 400, 340, 560)
+    layout = {p.number: [Region("figure", 0.9, *at)] for p in pages}
+    return pages, roles, layout
 
 
 def test_a_book_opening_its_sections_in_capitals_is_not_asked_about_lost_initials():
     known = {"lying", "that", "while", "almost", "patrons", "back"}.__contains__
-    pages, roles = _openings(["LYING", "THAT", "WHILE", "ALMOST", "PATRONS", "BACK", "YING"])
-    asked = [f.page for f in flags.find(pages, roles, known=known) if "initial-lost" in f.reasons]
-    # The one that isn't a word is still asked.
+    pages, roles, layout = _openings(
+        ["LYING", "THAT", "WHILE", "ALMOST", "PATRONS", "BACK", "YING"]
+    )
+    asked = [
+        f.page
+        for f in flags.find(pages, roles, layout=layout, known=known)
+        if "initial-lost" in f.reasons
+    ]
+    # The one that isn't a word is still asked; a picture elsewhere on the page changes nothing.
     assert asked == [7]
+    # Without the spotter's marks the word list decides alone.
+    assert [
+        f.page for f in flags.find(pages, roles, known=known) if "initial-lost" in f.reasons
+    ] == [7]
 
 
 def test_lost_initials_leaving_fragments_are_all_asked():
     known = {"hat", "our", "arch"}.__contains__
-    pages, roles = _openings(["HAT", "NCE", "UEEN", "OHN", "OUR", "VERYTHING", "ARCH"])
+    pages, roles, _ = _openings(["HAT", "NCE", "UEEN", "OHN", "OUR", "VERYTHING", "ARCH"])
     asked = [f.page for f in flags.find(pages, roles, known=known) if "initial-lost" in f.reasons]
     assert asked == [1, 2, 3, 4, 5, 6, 7]
+
+
+def test_lost_initials_beside_their_drawings_are_asked_however_many_fragments_are_words():
+    # Dolittle: "HAT", "HEN", "ARCH" are words; past 80% of them the word list alone would
+    # take the book for one that opens in capitals.
+    known = {"hat", "hen", "arch", "ailing", "ight", "ently", "ery", "our", "ving"}.__contains__
+    words = ["HAT", "HEN", "ARCH", "AILING", "IGHT", "ENTLY", "ERY", "OUR", "VING", "NCE"]
+    pages, roles, layout = _openings(words, picture=True)
+    asked = [
+        f.page
+        for f in flags.find(pages, roles, layout=layout, known=known)
+        if "initial-lost" in f.reasons
+    ]
+    assert asked == list(range(1, 11))
 
 
 def test_a_reading_that_repeats_a_sentence_is_never_offered():

@@ -173,20 +173,37 @@ def _first_word(text: str) -> str:
     return words[0].strip(_QUOTES + ".,;:!?") if words else ""
 
 
+def _beside_picture(line: Line, regions: list[Region]) -> bool:
+    """Whether the spotter marks a picture ending at the line's left edge, level with it:
+    where a drawn initial stands."""
+    return any(
+        r.label == "figure" and r.x1 <= line.x0 + 8 and r.y0 <= line.y1 and r.y1 >= line.y0
+        for r in regions
+    )
+
+
 def capital_openings(
-    pages: list[PageText], roles: dict[SourceRef, LineRole], known
+    pages: list[PageText],
+    roles: dict[SourceRef, LineRole],
+    known,
+    layout: dict[int, list[Region]] | None = None,
 ) -> set[SourceRef]:
     """The section openings in capitals not to ask about as lost initials: where the book
     sets its openings in capitals (`CAPITAL_OPENINGS`, `CAPITAL_KNOWN`), each whose first
     word the word list knows. Nervous System opens every section so ("LYING IN BED");
-    Dolittle's lost initials leave fragments ("NCE upon a time", "UEEN", "OHN")."""
+    Dolittle's lost initials leave fragments, words among them ("NCE", "HAT", "ARCH"). An
+    opening with a picture beside it (`_beside_picture`) is a drawn initial's place: it is
+    always asked and doesn't count towards the book's style, so the word list can't tip
+    a book of drawn initials over the line."""
     if known is None:
         return set()
     openings = [
         (SourceRef(page.number, i), _first_word(page.lines[i].text))
         for page in pages
         for i in range(len(page.lines))
-        if _initial_lost(page, i, roles) and _first_word(page.lines[i].text).isupper()
+        if _initial_lost(page, i, roles)
+        and _first_word(page.lines[i].text).isupper()
+        and not _beside_picture(page.lines[i], (layout or {}).get(page.number, []))
     ]
     knows = [ref for ref, word in openings if known(word.lower())]
     if len(openings) < CAPITAL_OPENINGS or len(knows) < CAPITAL_KNOWN * len(openings):
@@ -615,7 +632,7 @@ def find(
         and ref.line < len(page.lines)
         and _capitals((ln := page.lines[ref.line]).text)
     ]
-    styled = capital_openings(pages, roles, known)
+    styled = capital_openings(pages, roles, known, layout)
     for page in pages:
         if page.number in (faint or set()) and page.lines:
             flags.append(_washed_out_flag(page, roles))
